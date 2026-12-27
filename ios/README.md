@@ -1,6 +1,6 @@
 # OpenTrans for iPhone
 
-iOS 18 이상을 대상으로 하는 실험용 SwiftUI 앱입니다. UI는 한국어입니다. iPhone 실기기에서 다른 앱의 소리를 받아 자막을 유지하는 동작은 아직 검증하지 않았습니다. App Store나 TestFlight 배포본은 없습니다.
+iOS 18 이상을 대상으로 하는 실험용 SwiftUI 앱입니다. UI는 한국어입니다. iPhone 13 Pro Max에서 설치, 파일 재생 중 영어 음성 인식, 테스트용 개인 서버를 통한 일본어 → 한국어 자막, 샘플 음성을 이용한 PiP 표시를 확인했습니다. 실제 다른 앱의 소리를 받아 자막을 유지하는 동작은 검증이 필요합니다. App Store나 TestFlight 배포본은 없습니다.
 
 ### iPhone 13 Pro Max 시뮬레이터
 
@@ -32,7 +32,7 @@ iOS 18 이상을 대상으로 하는 실험용 SwiftUI 앱입니다. UI는 한�
 
 ## iPhone에 설치하기
 
-Mac, iOS 18 SDK 이상이 있는 Xcode 16 이상, XcodeGen, App Groups를 사용할 수 있는 Apple 개발 팀이 필요합니다. 저장소 루트에서 실행하세요.
+Mac, iOS 18 SDK 이상이 있는 Xcode 16 이상, XcodeGen, 키체인 공유가 가능한 Apple 개발 팀이 필요합니다. 저장소 루트에서 실행하세요.
 
 ```sh
 brew install xcodegen
@@ -43,7 +43,7 @@ open OpenTrans.xcodeproj
 ```
 
 1. Xcode 프로젝트의 Build Settings에서 사용자 정의 설정 `OT_ID`를 자신의 고유한 번들 ID로 변경합니다. 재생성할 때 유지하려면 먼저 `project.yml`의 `OT_ID`를 변경하세요.
-2. OpenTrans와 Broadcast 타깃의 Signing & Capabilities에서 같은 개발 팀을 선택합니다. 두 타깃에 동일한 App Group인 `group.<OT_ID>`를 등록하고 프로비저닝 프로파일에 포함합니다. 확장 번들 ID는 `<OT_ID>.Broadcast`입니다.
+2. OpenTrans와 Broadcast 타깃의 Signing & Capabilities에서 같은 개발 팀을 선택합니다. 두 타깃에 동일한 키체인 접근 그룹 `$(AppIdentifierPrefix)$(OT_ID).audio`가 설정되어 있는지 확인하세요. 프로젝트에 포함된 권한 파일을 사용하면 자동으로 지정됩니다. 확장 번들 ID는 `<OT_ID>.Broadcast`입니다.
 3. iPhone을 연결하고 OpenTrans 스킴으로 실행합니다. 모델과 라이브러리는 [별도 라이선스](../THIRD_PARTY.md)를 따릅니다. 준비 스크립트는 약 1GB의 모델 아카이브와 iOS 런타임을 내려받고 SHA-256을 검증합니다.
 
 ## 검증

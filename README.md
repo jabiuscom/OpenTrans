@@ -1,6 +1,8 @@
 # OpenTrans
 
-[iPhone experimental build and setup](ios/README.md) · iOS 18+ · Korean interface · Device verification pending
+**[⬇ Download Android APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · Android 11+ · [Releases and SHA-256](https://github.com/jabiuscom/OpenTrans/releases/latest)
+
+[iPhone experimental build and setup](ios/README.md) · iOS 18+ · Korean interface · File playback tested on iPhone 13 Pro Max
 
 [한국어 사용법](README.ko.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
 
@@ -16,7 +18,7 @@ Watch a video without captions on Android. OpenTrans listens to authorized playb
 
 ## Start watching
 
-1. [Build and install](#build) the app. Allow display over other apps.
+1. Open the downloaded APK on Android and allow display over other apps. A debug build signed with another key can conflict with the release. Removing the debug app erases its settings.
 2. Pick the language you want to **read**. Leave **On device** selected for local processing.
 3. Tap **Start captions** in the center. Approve Android recording and screen sharing, then play a video. Use single-app sharing when available.
 4. Drag the caption up or down. Long-press it or use **Stop translation** to end the session.
@@ -77,7 +79,7 @@ cd OpenTrans
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The setup script verifies the runtime downloads and extracts the speech model and test clips from a roughly 1 GB archive. Weights, sample recordings and keys are excluded from Git. This repository publishes source only.
+The setup script verifies the runtime downloads and extracts the speech model and test clips from a roughly 1 GB archive. Weights, sample recordings and keys are excluded from Git. The signed GitHub release uses the compact build with SenseVoiceSmall included.
 
 **Optional Japanese → Korean translation.** Install Python venv support, run `./prepare-japanese.sh` before building and rebuild the app. This downloads about 1.1 GB more and quantizes a dedicated translation model. It adds about 257 MiB to the APK and uses roughly the same additional space on the phone at first use. Only **On device** uses this model. When absent or unavailable, ML Kit handles the pair.
 

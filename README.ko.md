@@ -1,6 +1,8 @@
 # OpenTrans
 
-[iPhone 실험판 설치 및 사용법](ios/README.md) · iOS 18 이상 · 실기기 검증 전
+**[⬇ 안드로이드 APK 다운로드](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · Android 11+ · [릴리스 및 SHA-256](https://github.com/jabiuscom/OpenTrans/releases/latest)
+
+[iPhone 실험판 설치 및 사용법](ios/README.md) · iOS 18 이상 · iPhone 13 Pro Max 파일 재생 확인
 
 [English](README.md) · [개인정보 처리](PRIVACY.md) · [외부 구성 요소](THIRD_PARTY.md)
 
@@ -14,7 +16,7 @@
 
 ## 사용하기
 
-1. [빌드 방법](#빌드)에 따라 앱을 설치한 뒤 다른 앱 위에 표시를 허용합니다.
+1. 위의 APK를 Android 기기에서 열어 설치하고 다른 앱 위에 표시를 허용합니다. 기존 개발용 빌드와 서명이 다르면 설치가 충돌할 수 있습니다. 개발용 앱을 삭제하면 기존 설정이 사라집니다.
 2. **자막 언어**에서 읽고 싶은 언어를 선택합니다. 기본값인 **이 기기**에는 API 키가 필요 없습니다.
 3. 화면 중앙의 **자막 시작**을 누릅니다. 녹음과 화면 공유를 허용한 뒤 영상을 재생합니다. 마이크 대신 앱에서 재생되는 소리를 사용합니다.
 4. 자막을 위아래로 끌어 위치를 옮깁니다. 자막을 길게 누르거나 앱에서 **번역 종료**를 누릅니다.
@@ -69,4 +71,4 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 음성 모델 준비에 약 1GB를 내려받습니다. 일본어 → 한국어 전용 번역을 원한다면 빌드 전에 `./prepare-japanese.sh`도 실행하세요. 약 1.1GB를 추가로 내려받아 변환합니다. 모델을 포함하지 않아도 ML Kit로 번역됩니다.
 
-직접 작성한 코드에는 MIT 라이선스가 적용됩니다. 모델, 샘플 음성, 라이브러리는 별도 조건을 따릅니다. 공개 저장소에는 소스 코드와 빌드 도구만 배포합니다.
+직접 작성한 코드에는 MIT 라이선스가 적용됩니다. 모델, 샘플 음성, 라이브러리는 별도 조건을 따릅니다. GitHub Releases의 서명된 APK는 SenseVoiceSmall 음성 인식 모델을 포함한 경량 빌드입니다.

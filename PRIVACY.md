@@ -6,7 +6,7 @@ Choosing OpenAI, Claude or Gemini fixes the destination to `api.openai.com`, `ap
 
 ## iPhone experimental build
 
-The file player reads the selected video and its first audio track. The optional ReplayKit extension receives system broadcast samples. It ignores video and microphone buffers and sends only app audio through an in-memory FIFO in the shared App Group. Stop the system broadcast from Control Center as well as ending captions. Other apps can contribute private audio during a broadcast.
+The file player reads the selected video and its first audio track. The optional ReplayKit extension receives system broadcast samples. It ignores video and microphone buffers and sends only app audio to the app over an encrypted loopback socket on the same iPhone. The app and its extension share a random per-session AES-GCM key and port via their Keychain access group. This entry is deleted on normal session cleanup and replaced at the next start after an interruption. It contains no audio or API credentials. Stop the system broadcast from Control Center as well as ending captions. Other apps can contribute private audio during a broadcast.
 
 SenseVoice runs on the device. By default Apple Translation processes text locally and may download language packs or report usage metrics. Only the target language and bilingual preference are saved by OpenTrans. No audio or transcript files are written. The opt-in server modes send recognized phrases and language codes to the confirmed HTTPS endpoint, with a model name and credentials if configured. The server may store text and charge fees. Keys stay in memory. Redirects are refused. There is no automatic external fallback.
 

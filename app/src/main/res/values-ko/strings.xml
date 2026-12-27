@@ -12,7 +12,7 @@
     <string name="youtube">YouTube 열기</string>
     <string name="no_youtube">YouTube 앱을 열 수 없습니다.</string>
     <string name="help">공유를 허용하고 영상을 재생하세요. 자막을 끌어 옮기고 길게 누르면 종료합니다. 보호된 영상은 지원하지 않을 수 있습니다.</string>
-    <string name="credits">기기 내 번역 제공 · Google 번역 또는 일본어 전용 모델</string>
+    <string name="credits">기기 내 번역 제공 · Google 번역 또는 일본어 전용 모델\nSenseVoiceSmall · FunAudioLLM / FunASR, Alibaba Group\nINT8 · sherpa-onnx</string>
     <string name="stopped">설정을 변경했습니다. 번역을 다시 시작하세요.</string>
     <string name="overlay">다른 앱 위에 표시 허용하기</string>
     <string name="invalid">전체 주소와 모델을 확인하세요. 키는 HTTPS에서만 지원합니다. 주소에 인증 정보, 쿼리, #을 넣지 마세요.</string>

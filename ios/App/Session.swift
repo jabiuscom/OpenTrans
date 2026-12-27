@@ -46,7 +46,7 @@ final class Session: ObservableObject {
                 player?.play()
             } else {
                 let pipe = AudioPipe()
-                guard pipe.openReader() else { stop("앱 그룹 연결 실패 · 서명 설정을 확인하세요"); return }
+                guard pipe.openReader() else { stop("오디오 연결 실패 · 서명 설정을 확인하세요"); return }
                 self.pipe = pipe
                 floating.prepare()
                 floating.closed = { [weak self] in self?.stop("제어 센터에서 화면 방송도 종료하세요.") }

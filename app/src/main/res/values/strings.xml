@@ -12,7 +12,7 @@
     <string name="youtube">Open YouTube</string>
     <string name="no_youtube">YouTube is unavailable.</string>
     <string name="help">Allow playback capture, then play a video. Drag subtitles to move them or hold to stop. Protected media may block capture.</string>
-    <string name="credits">On-device translation by Google Translate or the optional Japanese to Korean model</string>
+    <string name="credits">On-device translation by Google Translate or the optional Japanese to Korean model\nSenseVoiceSmall · FunAudioLLM / FunASR, Alibaba Group\nINT8 · sherpa-onnx</string>
     <string name="stopped">Settings changed. Start again to apply them.</string>
     <string name="overlay">Allow display over other apps</string>
     <string name="invalid">Check the full URL and model. Use HTTPS for keys. Remove URL credentials, queries and fragments.</string>

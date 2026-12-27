@@ -1,6 +1,6 @@
 # Third-party components
 
-The MIT license covers the original OpenTrans sources. Separate terms govern the following components. The repository does not distribute model weights, recordings or a prebuilt application.
+The MIT license covers the original OpenTrans sources. Separate terms govern the following components. The Android APK in GitHub Releases includes the quantized SenseVoiceSmall speech model by FunAudioLLM / FunASR, Alibaba Group. It uses the [sherpa-onnx INT8 conversion](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.tar.bz2). See the [model terms](app/src/main/assets/notices/SenseVoiceSmall.md). The optional Japanese-to-Korean weights and test recordings are excluded.
 
 | Component | Role and upstream terms |
 | --- | --- |
