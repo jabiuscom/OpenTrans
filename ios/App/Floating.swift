@@ -78,7 +78,10 @@ final class Floating: NSObject, AVPictureInPictureSampleBufferPlaybackDelegate, 
               formatDescriptionOut: &desc) == noErr, let desc,
               CMSampleBufferCreateReadyWithImageBuffer(allocator: nil, imageBuffer: pixel, formatDescription: desc,
               sampleTiming: &timing, sampleBufferOut: &buffer) == noErr, let buffer else { return }
-        buffer.sampleAttachments[0].displayImmediately = true
+        if let attachments = CMSampleBufferGetSampleAttachmentsArray(buffer, createIfNecessary: true),
+           let first = (attachments as NSArray).firstObject as? NSMutableDictionary {
+            first[kCMSampleAttachmentKey_DisplayImmediately] = true
+        }
         let renderer = surface.display.sampleBufferRenderer
         if renderer.status == .failed { renderer.flush() }
         renderer.enqueue(buffer)
