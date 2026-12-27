@@ -92,7 +92,7 @@ final class ScreenReader {
     private void recognize(Bitmap image) {
         try {
             Text result=Tasks.await(ocr.process(InputImage.fromBitmap(image,0)));
-            service.translate(result.getText(),false,null);
+            service.translate(result.getText(),false,null,android.os.SystemClock.elapsedRealtime());
             if (service.active()) main.postDelayed(this::poll,400);
         } catch (Exception e) { service.fail(service.getString(R.string.ocr_error)); }
         finally { image.recycle(); }

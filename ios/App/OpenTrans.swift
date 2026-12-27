@@ -72,7 +72,7 @@ private struct Probe: View {
 struct Home: View {
     @StateObject private var session = Session()
     @AppStorage("target") private var target = "ko"
-    @AppStorage("dual") private var dual = false
+    @AppStorage("dual") private var dual = true
     @State private var config = Settings()
     @State private var settingsOpen = false
     @State private var picking = false
@@ -170,9 +170,17 @@ struct Home: View {
             VideoPlayer(player: player).aspectRatio(16/9, contentMode: .fit)
                 .overlay(alignment: .bottom) {
                     if !session.caption.isEmpty {
-                        Text(session.caption).font(.headline).multilineTextAlignment(.center)
-                            .padding(8).background(.black.opacity(0.78), in: RoundedRectangle(cornerRadius: 10))
-                            .padding(.bottom, 36).allowsHitTesting(false)
+                        VStack(spacing: 3) {
+                            if !session.original.isEmpty {
+                                Text(session.original).font(.subheadline).foregroundStyle(.white.opacity(0.85))
+                                    .lineLimit(2).truncationMode(.tail)
+                            }
+                            Text(session.caption).font(.headline).foregroundStyle(.white)
+                                .minimumScaleFactor(0.68).layoutPriority(1)
+                        }
+                        .multilineTextAlignment(.center)
+                        .padding(8).background(.black.opacity(0.78), in: RoundedRectangle(cornerRadius: 10))
+                        .padding(.bottom, 36).allowsHitTesting(false)
                     }
                 }
         } else {

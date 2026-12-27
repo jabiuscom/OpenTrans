@@ -43,6 +43,7 @@ final class PlaybackReader {
             while (service.active()) {
                 int n=record.read(buffer,0,chunk.nextSize());
                 if (n<=0) throw new IllegalStateException("AudioRecord read failed");
+                long phrase=chunk.phraseId();
                 float[] samples=chunk.append(buffer,n);
                 if (samples==null) continue;
                 decoder.execute(()->{
@@ -55,7 +56,7 @@ final class PlaybackReader {
                             OfflineRecognizerResult result=recognizer.getResult(stream);
                             String text=clean(result.getText());
                             if (!text.isEmpty() && service.active())
-                                service.translate(text,true,result.getLang());
+                                service.translate(text,true,result.getLang(),phrase);
                         } finally { stream.release(); }
                     } catch (Exception e) { service.fail(service.getString(R.string.speech_error)); }
                 });

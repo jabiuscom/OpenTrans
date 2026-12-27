@@ -10,6 +10,10 @@ Choose the language you want to read. Speech recognition runs on your phone. Sta
 
 ## What you’ll see
 
+**Show original text** is on by default for new installs. Updates preserve your preference. As speech is recognized, the original appears first. The translation appears underneath when ready.
+
+Reading time starts when the translation reaches the screen. Each translation stays visible for at least 2.5 to 7 seconds depending on its length, or 6 to 10 seconds if speech pauses. During rapid dialogue, only the two most recent waiting translations are kept, so some lines may be skipped.
+
 The train scene above is an illustration. These examples show how speech could appear with **Show original text** enabled. The wording depends on the audio and translation model.
 
 | Spoken language | What you hear | What you read in English |

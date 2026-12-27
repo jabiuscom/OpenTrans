@@ -32,7 +32,11 @@ public class CaptionService extends Service {
     private final SourceLanguage detector=new SourceLanguage();
     private String target;
     private ScreenReader screen;
-    private TextView subtitle;
+    private TextView subtitle,original;
+    private LinearLayout overlay;
+    private CaptionTimeline timeline;
+    private String status;
+    private final Runnable tick=this::render;
     private static boolean running;
     static boolean isRunning() { return running; }
     static Runnable onStateChange;
@@ -41,10 +45,10 @@ public class CaptionService extends Service {
         if (onStateChange!=null) onStateChange.run();
     }
     private final SharedPreferences.OnSharedPreferenceChangeListener styleListener=(prefs,key)->{
-        if (subtitle!=null && active()) CaptionStyle.apply(subtitle);
+        if (subtitle!=null && active()) { applyStyle(); render(); }
     };
     private boolean voiceMode;
-    private final Runnable hide=()->{if (active()) subtitle.setVisibility(View.GONE);};
+
     private volatile boolean closed;
     private String previous="",lastTranslation="";
     private long lastSeen;
@@ -83,12 +87,21 @@ public class CaptionService extends Service {
             Intent grant=intent.getParcelableExtra("grant");
             projection=getSystemService(MediaProjectionManager.class).getMediaProjection(Activity.RESULT_OK,grant);
             projection.registerCallback(events,main);
-            TextView view=new TextView(this);
-
-            CaptionStyle.apply(view);
-            view.setMaxLines(5);
-            view.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            view.setText(intent.getBooleanExtra("audio",false)?getString(R.string.audio_start):getString(R.string.ocr_start));
+            voiceMode=intent.getBooleanExtra("audio",false);
+            timeline=new CaptionTimeline(voiceMode);
+            LinearLayout view=overlay=new LinearLayout(this);
+            view.setOrientation(LinearLayout.VERTICAL);
+            view.setGravity(Gravity.CENTER);
+            original=new TextView(this);
+            original.setMaxLines(2);
+            original.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            original.setVisibility(View.GONE);
+            subtitle=new TextView(this);
+            view.addView(original);
+            view.addView(subtitle);
+            applyStyle();
+            status=getString(voiceMode?R.string.audio_start:R.string.ocr_start);
+            subtitle.setText(status);
             view.setOnLongClickListener(v->{stopSelf();return true;});
             WindowManager.LayoutParams p=new WindowManager.LayoutParams(-2,-2,
                     WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -123,11 +136,9 @@ public class CaptionService extends Service {
                 });
             }
             getSystemService(WindowManager.class).addView(view,p);
-            subtitle=view;
             CaptionStyle.preferences(this).registerOnSharedPreferenceChangeListener(styleListener);
             setRunning(true);
 
-            voiceMode=intent.getBooleanExtra("audio",false);
             target=intent.getStringExtra("target");
             if (intent.getBooleanExtra("audio",false)) {
                 worker.execute(()->{
@@ -150,49 +161,102 @@ public class CaptionService extends Service {
             stopSelf();
         });
     }
+    private void applyStyle() {
+        CaptionStyle.apply(subtitle);
+        CaptionStyle.apply(original);
+        overlay.setBackground(subtitle.getBackground());
+        overlay.setPadding(subtitle.getPaddingLeft(),subtitle.getPaddingTop(),
+                subtitle.getPaddingRight(),subtitle.getPaddingBottom());
+        subtitle.setBackground(null);
+        original.setBackground(null);
+        subtitle.setPadding(0,0,0,0);
+        original.setPadding(0,0,0,Math.round(getResources().getDisplayMetrics().density*3));
+        original.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,subtitle.getTextSize()*.80f);
+        original.setTextColor(0xffeeeeee);
+    }
+
+    private void render() {
+        if (closed) return;
+        main.removeCallbacks(tick);
+        long now=SystemClock.uptimeMillis();
+        boolean dual=CaptionStyle.preferences(this).getBoolean("dual",true);
+        timeline.advance(now,dual);
+        CaptionTimeline.Line line=timeline.current();
+        String source=null;
+        String text=status;
+        if (line!=null) {
+            text=line.text;
+            if (dual && !text.equals(line.source)) source=line.source;
+        } else if (dual && timeline.pending()!=null) {
+            text=timeline.pending();
+        }
+        original.setText(source);
+        original.setVisibility(source==null?View.GONE:View.VISIBLE);
+        subtitle.setText(text);
+        overlay.setVisibility(text==null?View.GONE:View.VISIBLE);
+        long next=timeline.next(dual);
+        if (next!=0) main.postAtTime(tick,next);
+    }
+
+    private final Runnable clearStatus=()->{ status=null; render(); };
     void display(String message) {
         main.post(()->{
             if (closed) return;
-            subtitle.setText(message);
-            subtitle.setVisibility(View.VISIBLE);
-            main.removeCallbacks(hide);
-            if (voiceMode) main.postDelayed(hide,3600);
+            status=message;
+            main.removeCallbacks(clearStatus);
+            if (voiceMode) main.postDelayed(clearStatus,3600);
+            render();
         });
     }
-    private void displayPair(String source,String result) {
-        boolean dual=CaptionStyle.preferences(this).getBoolean("dual",false);
-        display(dual && !source.equals(result)?source+"\n"+result:result);
+
+    private void displayPair(long phrase,String source,String result) {
+        main.post(()->{
+            if (closed) return;
+            status=null;
+            timeline.finish(phrase,source,result);
+            render();
+        });
     }
     // Called only on the serial worker. Keep a subtitle through brief OCR misses.
-    void translate(String raw, boolean audio, String tag) throws Exception {
+    void translate(String raw, boolean audio, String tag,long phrase) throws Exception {
         String text=raw.replaceAll("\\s+"," ").trim();
         long now=SystemClock.elapsedRealtime();
         if (text.isEmpty()) {
             if (audio || now-lastSeen>1400) {
                 previous="";
+                main.post(()->{ if (active()) timeline.clearWhenRead(); });
                 display(audio ? getString(R.string.waiting_audio) : getString(R.string.waiting_text));
             }
             return;
         }
         lastSeen=now;
         if (previous.equals(text) && !previous.isEmpty()) {
-            if (audio) displayPair(text,lastTranslation);
+            if (audio) displayPair(phrase,text,lastTranslation);
             return;
         }
         String source=detector.detect(tag,text);
         if (source.isEmpty() || source.equals(target)) {
             previous="";
-            display(text);
+            displayPair(phrase,text,text);
             return;
         }
         if (closed) return;
         try {
+            main.post(()->{
+                if (closed) return;
+                timeline.preview(text);
+                render();
+            });
             String result=provider.translate(source,target,text);
-            if (result==null || closed) return;
+            if (closed) return;
+            if (result==null) {
+                displayPair(phrase,text,text);
+                return;
+            }
             failures=0;
             previous=text;
             lastTranslation=result.isEmpty()?text:result;
-            displayPair(text,lastTranslation);
+            displayPair(phrase,text,lastTranslation);
         } catch (Exception problem) {
             if (closed) return;
             if (!(provider instanceof ServerTranslator)) throw problem;
@@ -201,11 +265,14 @@ public class CaptionService extends Service {
                 provider=backup;
                 backup=null;
                 main.post(()->{if (active()) Toast.makeText(this,R.string.switched,Toast.LENGTH_LONG).show();});
-                translate(text,audio,tag);
+                translate(text,audio,tag,phrase);
                 return;
             }
             if (++failures>=3) fail(getString(R.string.server_failed));
-            else display(getString(R.string.server_error));
+            else {
+                displayPair(phrase,text,text);
+                main.post(()->{ if (active()) Toast.makeText(this,R.string.server_error,Toast.LENGTH_SHORT).show(); });
+            }
         }
     }
     @Override public void onConfigurationChanged(Configuration c) {
@@ -217,13 +284,14 @@ public class CaptionService extends Service {
         setRunning(false);
         CaptionStyle.preferences(this).unregisterOnSharedPreferenceChangeListener(styleListener);
         if (provider instanceof ServerTranslator) provider.close();
-        main.removeCallbacks(hide);
+        main.removeCallbacks(tick);
+        main.removeCallbacks(clearStatus);
         if (screen!=null) screen.close();
         if (projection!=null) {
             projection.unregisterCallback(events);
             projection.stop();
         }
-        if (subtitle!=null) getSystemService(WindowManager.class).removeView(subtitle);
+        if (overlay!=null) getSystemService(WindowManager.class).removeView(overlay);
         worker.execute(()->{
             if (provider instanceof DeviceTranslator) provider.close();
             if (backup!=null) backup.close();

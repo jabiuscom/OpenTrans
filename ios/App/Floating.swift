@@ -42,7 +42,7 @@ final class Floating: NSObject, AVPictureInPictureSampleBufferPlaybackDelegate, 
         surface.display.sampleBufferRenderer.flush()
     }
 
-    func render(_ text: String) {
+    func render(_ text: String, original: String = "") {
         let width = 960, height = 320
         var pixel: CVPixelBuffer?
         guard CVPixelBufferCreate(nil, width, height, kCVPixelFormatType_32BGRA,
@@ -60,13 +60,28 @@ final class Floating: NSObject, AVPictureInPictureSampleBufferPlaybackDelegate, 
             UIRectFill(CGRect(x: 0, y: 0, width: 960, height: 320))
             let style = NSMutableParagraphStyle()
             style.alignment = .center
-            let attributes: [NSAttributedString.Key: Any] = [
-                .paragraphStyle: style, .foregroundColor: UIColor.white,
-                .font: UIFont.systemFont(ofSize: text.count > 40 ? 40 : 50, weight: .semibold)]
-            let size = (text as NSString).boundingRect(with: CGSize(width: 892, height: 290),
-                options: .usesLineFragmentOrigin, attributes: attributes, context: nil)
-            (text as NSString).draw(in: CGRect(x: 34, y: max(12, (320-size.height)/2), width: 892,
-                                               height: 296), withAttributes: attributes)
+            // Fit the translation first. Only the source may be shortened.
+            let sourceHeight: CGFloat = original.isEmpty ? 0 : 84
+            var font: CGFloat = 50
+            var attributes: [NSAttributedString.Key: Any] = [
+                .paragraphStyle: style, .foregroundColor: UIColor.white]
+            var height: CGFloat = 0
+            repeat {
+                attributes[.font] = UIFont.systemFont(ofSize: font, weight: .semibold)
+                height = ceil((text as NSString).boundingRect(with: CGSize(width: 892, height: 10000),
+                    options: .usesLineFragmentOrigin, attributes: attributes, context: nil).height)
+                font -= 2
+            } while height > 294 - sourceHeight && font >= 22
+            let top = max(8, (320 - height - sourceHeight) / 2)
+            let y = top + min(sourceHeight, max(0, 310 - top - height))
+            (text as NSString).draw(in: CGRect(x: 34, y: y, width: 892, height: 316 - y),
+                                      withAttributes: attributes)
+            if y - top >= 40 {
+                attributes[.font] = UIFont.systemFont(ofSize: 32)
+                attributes[.foregroundColor] = UIColor(white: 0.85, alpha: 1)
+                (original as NSString).draw(with: CGRect(x: 34, y: top, width: 892, height: y - top - 4),
+                    options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: attributes, context: nil)
+            }
             UIGraphicsPopContext()
         }
         CVPixelBufferUnlockBaseAddress(pixel, [])

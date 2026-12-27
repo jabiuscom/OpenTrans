@@ -16,6 +16,8 @@ final class Session: ObservableObject {
     @Published var active = false
     @Published var player: AVPlayer?
     @Published var caption = ""
+    @Published var original = ""
+    private var timeline = CaptionTimeline()
     @Published var notice = ""
     @Published var job: Job?
     let floating = Floating()
@@ -73,7 +75,7 @@ final class Session: ObservableObject {
                                 chunk = Chunk()
                                 job = nil
                                 waiting = nil
-                                show("")
+                                resetCaptions()
                             }
                             samples = part.samples
                             end = part.end
@@ -82,7 +84,7 @@ final class Session: ObservableObject {
                             samples = next
                             if floating.paused { chunk = Chunk(); continue }
                             if samples.contains(where: { abs($0) > 0.005 }) { lastAudio = Date() }
-                            if Date().timeIntervalSince(lastAudio) > 10 {
+                            if Date().timeIntervalSince(lastAudio) > 10 && timeline.current == nil && timeline.pending == nil {
                                 show("소리가 없습니다 · 방송과 재생 상태를 확인하세요")
                                 lastAudio = Date()
                             }
@@ -104,6 +106,7 @@ final class Session: ObservableObject {
                             if job != nil { waiting = phrase }
                             else { local(phrase) }
                         } else {
+                            preview(phrase)
                             let result = phrase.source == settings.target ? phrase.text : try await settings.translate(phrase)
                             if token == generation && !Task.isCancelled { display(phrase, result) }
                         }
@@ -120,7 +123,10 @@ final class Session: ObservableObject {
 
     private func local(_ phrase: Phrase) {
         if phrase.source == settings.target { display(phrase, phrase.text) }
-        else { job = Job(phrase: phrase, target: settings.target) }
+        else {
+            preview(phrase)
+            job = Job(phrase: phrase, target: settings.target)
+        }
     }
 
     func finish(_ done: Job, result: String?) {
@@ -129,34 +135,65 @@ final class Session: ObservableObject {
         if let result { display(done.phrase, result) }
         else {
             notice = "번역 언어 팩을 확인하세요. 원문을 표시합니다."
-            show(done.phrase.text)
+            enqueue(done.phrase, done.phrase.text)
         }
         if let waiting { self.waiting = nil; local(waiting) }
     }
 
     private func display(_ phrase: Phrase, _ text: String) {
         notice = ""
-        show(settings.dual && text != phrase.text ? phrase.text + "\n" + text : text)
+        enqueue(phrase, text)
+    }
+
+    private func preview(_ phrase: Phrase) {
+        guard settings.dual && phrase.source != settings.target else { return }
+        timeline.preview(phrase.text)
+        refresh()
+    }
+
+    private func enqueue(_ phrase: Phrase, _ text: String) {
+        timeline.finish(phrase.text, text)
+        refresh()
+    }
+
+    private func refresh() {
         expiry?.cancel()
-        expiry = Task {
-            try? await Task.sleep(for: .seconds(6))
-            if !Task.isCancelled { show("") }
+        expiry = nil
+        let now = Int(ProcessInfo.processInfo.systemUptime * 1000)
+        timeline.advance(now)
+        if let line = timeline.current {
+            show(line.translation, source: settings.dual && line.original != line.translation ? line.original : "")
+        } else { show(timeline.pending ?? "") }
+        guard let next = timeline.next else { return }
+        expiry = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(max(1, next - now))) }
+            catch { return }
+            guard !Task.isCancelled else { return }
+            self?.refresh()
         }
     }
 
-    private func show(_ value: String) {
+    private func show(_ value: String, source: String = "") {
+        guard original != source || caption != value else { return }
+        original = source
         caption = value
-        if pipe != nil { floating.render(value) }
+        if pipe != nil { floating.render(value, original: source) }
+    }
+
+    private func resetCaptions() {
+        expiry?.cancel()
+        expiry = nil
+        timeline = CaptionTimeline()
+        show("")
     }
 
     func stop(_ message: String = "") {
         generation = UUID()
         producer?.cancel()
         consumer?.cancel()
-        expiry?.cancel()
+        resetCaptions()
         producer = nil
         consumer = nil
-        expiry = nil
         pipe = nil
         job = nil
         waiting = nil
@@ -167,7 +204,6 @@ final class Session: ObservableObject {
         floating.stop()
         if active { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
         active = false
-        caption = ""
         settings = Settings()
         notice = message
     }

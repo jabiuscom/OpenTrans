@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
         frame.setClipToOutline(true);
         frame.addView(new SunsetView(this),MATCH,MATCH);
         String original=language==1?examples[0]:examples[1];
-        caption.setText((CaptionStyle.preferences(this).getBoolean("dual",false)?original+"\n":"")+examples[language]);
+        caption.setText((CaptionStyle.preferences(this).getBoolean("dual",true)?original+"\n":"")+examples[language]);
         CaptionStyle.apply(caption);
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(WRAP,WRAP,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         lp.bottomMargin=dp(17);
@@ -305,7 +305,7 @@ public class MainActivity extends Activity {
                     sheet.dialog.dismiss();
                 })).setText(voice?R.string.audio:R.string.screen);
         row(list,R.string.appearance,R.drawable.ic_type,0xffffbe97,v->{sheet.dialog.dismiss();customize();});
-        setting(sheet,R.string.dual,"dual",false,false);
+        setting(sheet,R.string.dual,"dual",true,false);
         setting(sheet,R.string.eco,"economy",DevicePolicy.reduced(this),true);
         sheet.note(R.string.eco_info);
         setting(sheet,R.string.backup,"backup",false,true);

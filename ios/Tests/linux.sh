@@ -10,7 +10,7 @@ echo "47be6c12c030a45a5e4518980916a3da32148ace883f05f34f02042caaf2635b  $tmp/run
 tar xjf "$tmp/run.tar.bz2" -C "$tmp"
 lib="$tmp/$name"
 swiftc -import-objc-header ios/App/Bridge.h -I"$lib/include" -L"$lib/lib" -lsherpa-onnx-c-api \
-    ios/App/{Chunk,Speech,Translation}.swift ios/Tests/Core.swift -o "$tmp/core"
+    ios/App/{Chunk,CaptionTimeline,Speech,Translation}.swift ios/Tests/Core.swift -o "$tmp/core"
 args=()
 if [[ ${1:-} == --speech ]]; then
     ln -s "$PWD/app/src/main/assets" "$tmp/Models"

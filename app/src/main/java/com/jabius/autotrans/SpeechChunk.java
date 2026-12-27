@@ -8,6 +8,8 @@ final class SpeechChunk {
     private final float[] samples=new float[64*BLOCK];
     private final boolean economy;
     private int size,quiet,spoken,next=12*BLOCK;
+    private long phrase;
+    long phraseId() { return phrase; }
 
     SpeechChunk() { this(false); }
     SpeechChunk(boolean economy) { this.economy=economy; }
@@ -27,6 +29,7 @@ final class SpeechChunk {
         if (!end && (economy || size<next)) return null;
         float[] result=spoken>=2*BLOCK ? Arrays.copyOf(samples,size) : null;
         if (end) {
+            phrase++;
             size=quiet=spoken=0;
             next=12*BLOCK;
         } else next=size+13*BLOCK;
