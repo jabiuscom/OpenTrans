@@ -51,7 +51,7 @@ private struct Probe: View {
     @State private var status = ""
 
     var body: some View {
-        Button(started ? "연결 확인 중…" : "‘Hello’로 연결 확인") { started = true }
+        Button(started ? String(localized: "Checking…") : String(localized: "Test with “Hello”")) { started = true }
             .disabled(started || settings.endpoint == nil)
             .task(id: started) {
                 guard started else { return }
@@ -59,9 +59,9 @@ private struct Probe: View {
                 do {
                     let answer = try await settings.translate(Phrase(text: "Hello", source: "en"))
                     try Task.checkCancellation()
-                    status = "연결 성공 · \(Int(Date().timeIntervalSince(before)*1000))ms · \(answer.prefix(60))"
+                    status = String(localized: "Connected") + " · \(Int(Date().timeIntervalSince(before)*1000))ms · \(answer.prefix(60))"
                 } catch {
-                    if !Task.isCancelled { status = "연결 실패 · 키와 모델, 사용 한도를 확인하세요." }
+                    if !Task.isCancelled { status = String(localized: "Connection failed. Check your key, model and usage limits.") }
                 }
                 started = false
             }
@@ -69,9 +69,19 @@ private struct Probe: View {
     }
 }
 
+private extension Engine {
+    var title: String {
+        switch self {
+        case .device: return String(localized: "Apple Translation")
+        case .chat: return String(localized: "OpenAI compatible")
+        default: return rawValue
+        }
+    }
+}
+
 struct Home: View {
     @StateObject private var session = Session()
-    @AppStorage("target") private var target = "ko"
+    @AppStorage("target") private var target = Bundle.main.preferredLocalizations.first == "ko" ? "ko" : "en"
     @AppStorage("dual") private var dual = true
     @State private var config = Settings()
     @State private var settingsOpen = false
@@ -101,10 +111,10 @@ struct Home: View {
         .fileImporter(isPresented: $picking, allowedContentTypes: [.movie]) { result in
             if case .success(let url) = result { request(url) }
         }
-        .alert("서버로 대사를 보낼까요?", isPresented: $confirm) {
-            Button("취소", role: .cancel) { selected = nil }
-            Button("시작") { begin() }
-        } message: { Text("인식한 문장을 아래 주소로 계속 전송합니다. 요금이 발생할 수 있습니다.\n" + (config.endpoint?.absoluteString ?? "")) }
+        .alert(String(localized: "Send dialogue to this server?"), isPresented: $confirm) {
+            Button(String(localized: "Cancel"), role: .cancel) { selected = nil }
+            Button(String(localized: "Start")) { begin() }
+        } message: { Text(String(localized: "Recognized text will be sent to this address throughout the session. Charges may apply.\n") + (config.endpoint?.absoluteString ?? "")) }
     }
 
     private var content: some View {
@@ -116,7 +126,7 @@ struct Home: View {
                 if !session.active {
                     Button { settingsOpen = true } label: {
                         Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44)
-                    }.accessibilityLabel("설정")
+                    }.accessibilityLabel(String(localized: "Settings"))
                 }
             }.padding(.horizontal, 20)
             Spacer(minLength: 4)
@@ -126,8 +136,8 @@ struct Home: View {
             }
             Spacer(minLength: 4)
             if session.active {
-                Button("자막 종료") {
-                    session.stop(session.player == nil ? "제어 센터에서 화면 방송도 종료하세요." : "")
+                Button(String(localized: "Stop captions")) {
+                    session.stop(session.player == nil ? String(localized: "Also stop the broadcast in Control Center.") : "")
                 }.buttonStyle(.borderedProminent).foregroundStyle(night).controlSize(.large)
             } else {
                 VStack(spacing: 0) {
@@ -135,10 +145,10 @@ struct Home: View {
                         ForEach(languages.keys.sorted(), id: \.self) { code in
                             Button(languages[code]!) { target = code }
                         }
-                    } label: { row("globe", "자막 언어", languages[target] ?? target, mint) }
+                    } label: { row("globe", String(localized: "Subtitle language"), languages[target] ?? target, mint) }
                     Divider()
                     Button { settingsOpen = true } label: {
-                        row("cpu", "번역 방식", config.engine.rawValue, lavender)
+                        row("cpu", String(localized: "Translation engine"), config.engine.title, lavender)
                     }
                 }.padding(.horizontal).background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 22))
                     .padding(.horizontal, 20)
@@ -156,11 +166,11 @@ struct Home: View {
                         .frame(width: 122, height: 122).foregroundStyle(night)
                         .background(mint.gradient, in: Circle()).shadow(color: mint.opacity(0.25), radius: 24)
                 }
-            }.accessibilityLabel("실시간 자막 시작")
-            Text("자막 시작").font(.title2.bold())
-            Text("다른 앱의 영상 소리 · 실험 기능").font(.subheadline).foregroundStyle(.secondary)
+            }.accessibilityLabel(String(localized: "Start live captions"))
+            Text(String(localized: "Start captions")).font(.title2.bold())
+            Text(String(localized: "Audio from other apps · Experimental")).font(.subheadline).foregroundStyle(.secondary)
             Button { picking = true } label: {
-                Label("동영상 파일 열기", systemImage: "film").padding(.vertical, 12)
+                Label(String(localized: "Open video file"), systemImage: "film").padding(.vertical, 12)
             }
         }
     }
@@ -186,12 +196,12 @@ struct Home: View {
         } else {
             Preview(surface: session.floating.surface).aspectRatio(3, contentMode: .fit)
             HStack {
-                Text("1   화면 방송 시작")
+                Text(String(localized: "1   Start screen broadcast"))
                 Spacer()
                 BroadcastButton().frame(width: 52, height: 52).background(.white, in: Circle())
             }.padding(.horizontal, 28)
-            Button("2   작은 자막 창 열기") { session.floating.start() }.buttonStyle(.bordered)
-            Text("작은 창이 뜨면 영상 앱으로 전환하세요.\n소리가 차단된 영상은 번역할 수 없습니다.")
+            Button(String(localized: "2   Open caption window")) { session.floating.start() }.buttonStyle(.bordered)
+            Text(String(localized: "Switch to your video app once the window opens.\nVideos that block audio capture cannot be translated."))
                 .multilineTextAlignment(.center).font(.footnote).foregroundStyle(.secondary)
         }
     }
@@ -217,28 +227,28 @@ struct Home: View {
     private var preferences: some View {
         NavigationStack {
             Form {
-                Picker("번역 방식", selection: $config.engine) {
-                    ForEach(Engine.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                Picker(String(localized: "Translation engine"), selection: $config.engine) {
+                    ForEach(Engine.allCases, id: \.self) { Text($0.title).tag($0) }
                 }.onChange(of: config.engine) { config.key = ""; config.address = ""; config.model = config.engine.preset ?? "" }
                 if config.engine != .device {
-                    Section("개인 서버 또는 외부 API") {
+                    Section(String(localized: "Private server or external API")) {
                         if config.engine.preset == nil {
                             TextField("https://…", text: $config.address).keyboardType(.URL)
                                 .onChange(of: config.address) { config.key = "" }
                         }
-                        if config.engine != .libre { TextField("모델 이름", text: $config.model) }
-                        SecureField(config.engine.preset == nil ? "API 키 (선택)" : "API 키 · 이번 세션만", text: $config.key)
+                        if config.engine != .libre { TextField(String(localized: "Model name"), text: $config.model) }
+                        SecureField(config.engine.preset == nil ? String(localized: "API key (optional)") : String(localized: "API key for this session"), text: $config.key)
                         Probe(settings: probeSettings)
                             .id(probeRevision)
-                        Text("음성은 iPhone에서 처리합니다. 인식한 대사만 서버로 전송하며 API 요금이 발생할 수 있습니다.")
+                        Text(String(localized: "Your iPhone processes the audio. Only recognized dialogue is sent for translation. API charges may apply."))
                             .font(.footnote).foregroundStyle(.secondary)
                     }.textInputAutocapitalization(.never).autocorrectionDisabled()
                 } else {
-                    Text("기기에서 번역합니다. 처음에는 언어 팩을 내려받아야 할 수 있습니다.").font(.footnote)
+                    Text(String(localized: "Translation runs on this device. You may need to download language packs first.")).font(.footnote)
                 }
-                Toggle("원문 함께 표시", isOn: $dual)
-            }.navigationTitle("설정").navigationBarTitleDisplayMode(.inline)
-                .toolbar { Button("완료") { settingsOpen = false } }
+                Toggle(String(localized: "Show original text"), isOn: $dual)
+            }.navigationTitle(String(localized: "Settings")).navigationBarTitleDisplayMode(.inline)
+                .toolbar { Button(String(localized: "Done")) { settingsOpen = false } }
         }.presentationDetents([.fraction(0.66), .large])
             .onChange(of: config) { probeRevision = UUID() }
     }
@@ -247,7 +257,7 @@ struct Home: View {
         selected = url
         if config.engine == .device { begin() }
         else if config.endpoint != nil { confirm = true }
-        else { session.notice = "API 키와 모델, 서버 주소를 확인하세요."; settingsOpen = true }
+        else { session.notice = String(localized: "Check your API key, model and server address."); settingsOpen = true }
     }
 
     private func begin() {

@@ -25,12 +25,12 @@ The train scene above is an illustration. These examples show how speech could a
 ### On a real phone
 
 <p align="center">
-  <img src="docs/ios/iphone-home.png" width="30%" alt="OpenTrans home screen on iPhone 13 Pro Max with Korean selected">
-  <img src="docs/ios/iphone-en.png" width="30%" alt="English speech recognition showing a partial line over the test video">
-  <img src="docs/ios/iphone-ja-ko.png" width="30%" alt="Japanese speech パンを買う translated to Korean 빵을 살거야 in the player">
+  <img src="docs/ios/sim-home-en.png" width="30%" alt="OpenTrans with English selected as the subtitle language">
+  <img src="docs/ios/sim-provider-en.png" width="30%" alt="Claude translation settings with an empty API key field">
+  <img src="docs/ios/sim-speech-en.png" width="30%" alt="English speech recognized from a test video">
 </p>
 
-These **iPhone 13 Pro Max** captures show the home screen, an English line in progress and Japanese speech translated into Korean. The test videos contain speech and a waveform. The last capture used a private translation server and shows **パンを 買う。 → 빵을 살거야.** Short fragments can lose context or produce incorrect numbers.
+The **iPhone simulator** shows the home screen, Claude settings and English speech recognition during local playback. The sample video pairs a voice recording with a waveform.
 
 ## Start watching on Android
 
@@ -42,18 +42,18 @@ These **iPhone 13 Pro Max** captures show the home screen, an English line in pr
 4. Drag the subtitle up or down. Long-press it to stop, or tap **Stop translation** in OpenTrans.
 
 <p align="center">
-  <img src="docs/home-ko.png" width="30%" alt="Galaxy Z Flip7 home screen with the Start captions button">
-  <img src="docs/route-ko.png" width="30%" alt="On-device, local server and external API options on Android">
-  <img src="docs/style-ko.png" width="30%" alt="Android subtitle size, background opacity and text color preview">
+  <img src="docs/home-en.png" width="30%" alt="Galaxy Z Flip7 showing the Allow overlay prompt">
+  <img src="docs/route-en.png" width="30%" alt="On-device, local server and external API options on Android">
+  <img src="docs/style-en.png" width="30%" alt="Android subtitle size, background opacity and text color preview">
 </p>
 
-**Galaxy Z Flip7** · Start captions, choose a translation engine and preview the subtitle style. Tap **Settings → Caption style** to change the size, color and background opacity. If you want to translate existing text instead of speech, **Settings → Input → Screen text** reads the bottom 45% of the screen.
+**Galaxy Z Flip7** · Allow the overlay, choose a translation engine and preview the subtitle style. Tap **Settings → Caption style** to change the size, color and background opacity. If you want to translate existing text instead of speech, **Settings → Input → Screen text** reads the bottom 45% of the screen.
 
 **What works today**
 
 - The Android app detects English, Japanese, Mandarin and Korean. You can read subtitles in Korean, English, Japanese, Chinese, Spanish, French, German, Italian, Portuguese, Russian, Hindi, Indonesian, Thai or Vietnamese, depending on the engine.
 - In normal mode, recognition starts after about 1.2 seconds of speech. Translation adds time. The text can change as the sentence continues. Protected content or apps that block capture may produce no subtitles.
-- **[iPhone · iOS 18+](ios/README.md)** is an experimental Xcode build with Korean controls. Local file playback was tested on a physical phone. Capturing another app’s audio and keeping subtitles visible in Picture in Picture still need verification. The APK is for Android only.
+- **[iPhone · iOS 18+](ios/README.md)** is an experimental Xcode build with English and Korean controls. Local file playback was tested on a physical phone. Capturing another app’s audio and keeping subtitles visible in Picture in Picture still need verification. The APK is for Android only.
 
 <details>
 <summary>Installing over a development build</summary>

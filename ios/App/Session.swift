@@ -48,13 +48,13 @@ final class Session: ObservableObject {
                 player?.play()
             } else {
                 let pipe = AudioPipe()
-                guard pipe.openReader() else { stop("오디오 연결 실패 · 서명 설정을 확인하세요"); return }
+                guard pipe.openReader() else { stop(String(localized: "Audio connection failed. Check your signing settings.")); return }
                 self.pipe = pipe
                 floating.prepare()
-                floating.closed = { [weak self] in self?.stop("제어 센터에서 화면 방송도 종료하세요.") }
-                floating.failed = { [weak self] in self?.notice = "작은 창을 시작할 수 없습니다. 잠시 후 다시 시도하세요." }
+                floating.closed = { [weak self] in self?.stop(String(localized: "Also stop the broadcast in Control Center.")) }
+                floating.failed = { [weak self] in self?.notice = String(localized: "Cannot open the caption window. Try again shortly.") }
             }
-            show("영상 소리를 기다리는 중…")
+            show(String(localized: "Waiting for video audio…"))
             producer = Task {
                 defer { stream.continuation.finish() }
                 var chunk = Chunk()
@@ -80,12 +80,12 @@ final class Session: ObservableObject {
                             samples = part.samples
                             end = part.end
                         } else if let pipe {
-                            guard let next = pipe.drain() else { stop("방송이 종료되었습니다."); return }
+                            guard let next = pipe.drain() else { stop(String(localized: "Broadcast ended.")); return }
                             samples = next
                             if floating.paused { chunk = Chunk(); continue }
                             if samples.contains(where: { abs($0) > 0.005 }) { lastAudio = Date() }
                             if Date().timeIntervalSince(lastAudio) > 10 && timeline.current == nil && timeline.pending == nil {
-                                show("소리가 없습니다 · 방송과 재생 상태를 확인하세요")
+                                show(String(localized: "No audio. Check the broadcast and video playback."))
                                 lastAudio = Date()
                             }
                         }
@@ -93,7 +93,7 @@ final class Session: ObservableObject {
                             stream.continuation.yield((audio,generation))
                         }
                     } catch {
-                        if !Task.isCancelled { stop("이 영상의 오디오를 읽을 수 없습니다.") }
+                        if !Task.isCancelled { stop(String(localized: "Cannot read audio from this video.")) }
                         return
                     }
                 }
@@ -112,13 +112,13 @@ final class Session: ObservableObject {
                         }
                     } catch {
                         guard token == generation && !Task.isCancelled else { continue }
-                        if case CaptionError.model = error { stop("음성 모델을 찾을 수 없습니다. prepare.sh로 다시 빌드하세요.") }
-                        else { stop("서버 번역 실패 · 주소, 모델과 인증 정보를 확인하세요.") }
+                        if case CaptionError.model = error { stop(String(localized: "Speech model missing. Run prepare.sh and rebuild.")) }
+                        else { stop(String(localized: "Translation failed. Check the address, model and credentials.")) }
                         return
                     }
                 }
             }
-        } catch { stop("오디오 세션을 열 수 없습니다.") }
+        } catch { stop(String(localized: "Cannot start the audio session.")) }
     }
 
     private func local(_ phrase: Phrase) {
@@ -134,7 +134,7 @@ final class Session: ObservableObject {
         job = nil
         if let result { display(done.phrase, result) }
         else {
-            notice = "번역 언어 팩을 확인하세요. 원문을 표시합니다."
+            notice = String(localized: "Check your language packs. Showing the original text.")
             enqueue(done.phrase, done.phrase.text)
         }
         if let waiting { self.waiting = nil; local(waiting) }
