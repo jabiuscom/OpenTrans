@@ -1,0 +1,11 @@
+# What AutoTrans processes
+
+**Capture is session-based.** Android asks for permission to share the screen. Playback mode uses Android playback capture with recording permission and does not open the microphone. It may receive media, games or other playback from multiple apps. It does not create a video reader. Screen text mode captures frames and reads the lower 45% locally. Prefer sharing a single app. Stop before opening private content.
+
+**On device is the default.** Speech recognition and OCR run on Android. On-device translation uses the optional bundled Japanese-to-Korean model when available, then ML Kit. ML Kit may contact Google for model downloads, configuration and SDK metrics. See [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
+
+**Server mode is opt-in for each capture.** Confirm the full address before starting. Each distinct interim or final transcript, or text recognized from the screen, may be sent with language codes, model settings and your optional API key. This can include notifications, private chats, identifiers or speech from other apps. No raw audio or screenshots are uploaded by the translation client. A server may retain requests or charge for them. Check its policy. No automatic switch to another server occurs. Requests already delivered cannot be withdrawn.
+
+**Local storage.** The app keeps your language, engine, endpoint and model settings. Never put credentials in a path or model name. API keys are held in memory for the session and omitted from saved form state and preferences. Speech buffers, the last subtitle and OCR frames are transient. The application does not create a transcript history. Developer tests may print translations of bundled test fixtures. Do not attach real recordings, keys, full logs or private endpoints to public issues.
+
+**Transport.** Remote services need HTTPS. HTTP is limited to the exact loopback address 127.0.0.1 with no key. Confirm which process owns the port. USB forwarding can route that traffic to a computer. A loopback service can itself relay text elsewhere. Redirects are disabled. Stop capture with the app, Android sharing controls or by long-pressing the visible overlay.

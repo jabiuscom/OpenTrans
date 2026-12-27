@@ -1,0 +1,56 @@
+<resources>
+    <string name="app_name">AutoTrans</string>
+    <string name="title">영상 자동 자막</string>
+    <string name="intro">영상에서 들리는 말을 번역해 다른 앱 위에 자막으로 보여 줍니다.</string>
+    <string name="target">자막 언어</string>
+    <string name="engine">번역 방식</string>
+    <string name="endpoint">서버 주소 (전체 POST URL)</string>
+    <string name="model">서버에서 사용할 모델 이름</string>
+    <string name="key">API 키 (선택 · 이번 세션만)</string>
+    <string name="local">음성과 텍스트는 기기에서 처리합니다. 일부 언어는 처음에 모델을 내려받습니다.</string>
+    <string name="external">서버 주소와 모델을 입력하세요. HTTPS 또는 키 없는 127.0.0.1을 지원합니다. 인식한 글자만 보내며 요금이 발생할 수 있습니다.</string>
+    <string name="start">자동 자막 시작</string>
+    <string name="stop">번역 종료</string>
+    <string name="youtube">YouTube 열기</string>
+    <string name="no_youtube">YouTube 앱을 열 수 없습니다.</string>
+    <string name="help">공유를 허용하고 영상을 재생하세요. 자막을 끌어 옮기고 길게 누르면 종료합니다. 보호된 영상은 지원하지 않을 수 있습니다.</string>
+    <string name="ocr">화면에 적힌 글자 번역하기</string>
+    <string name="credits">기기 내 번역 제공 · Google 번역 또는 일본어 전용 모델</string>
+    <string name="stopped">설정을 변경했습니다. 번역을 다시 시작하세요.</string>
+    <string name="overlay">다른 앱 위에 표시 허용하기</string>
+    <string name="invalid">전체 주소와 모델을 확인하세요. 키는 HTTPS에서만 지원합니다. 주소에 인증 정보, 쿼리, #을 넣지 마세요.</string>
+    <string name="confirm">인식한 글자를 보낼까요?</string>
+    <string name="share_voice">다른 앱의 재생음도 포함될 수 있는 대사를 %1$s 로 계속 보냅니다. 서버에 기록되거나 요청마다 요금이 청구될 수 있습니다. 음성은 보내지 않습니다.</string>
+    <string name="share_screen">개인정보가 포함될 수 있는 화면 하단 글자를 %1$s 로 계속 보냅니다. 서버에 기록되거나 요청마다 요금이 청구될 수 있습니다. 화면 이미지는 보내지 않습니다.</string>
+    <string name="restart">다시 시작해 서버 설정을 확인하세요.</string>
+    <string name="permission">재생 음성 번역에는 녹음 권한이 필요합니다.</string>
+    <string name="server_error">번역 서버 오류 · 주소, 모델, 키를 확인하세요.</string>
+    <string name="server_failed">서버 오류가 세 번 발생해 종료했습니다. 연결과 인증 정보를 확인하세요.</string>
+    <string name="asr">음성 인식 준비 중…</string>
+    <string name="ready">자동 자막 시작 · 영상을 재생하세요</string>
+    <string name="speech_error">음성 번역에 실패했습니다. 연결과 언어 모델을 확인하세요.</string>
+    <string name="capture_error">화면 공유를 다시 시작하세요.</string>
+    <string name="read_error">화면을 읽을 수 없습니다.</string>
+    <string name="ocr_error">자막 인식 또는 번역에 실패했습니다.</string>
+    <string name="live">실시간 번역</string>
+    <string name="audio_live">재생 음성 번역 중</string>
+    <string name="ocr_live">화면 자막 번역 중</string>
+    <string name="tap_stop">터치하여 번역 종료</string>
+    <string name="audio_start">음성 번역 준비 중…</string>
+    <string name="ocr_start">화면 자막 준비 중…</string>
+    <string name="audio_error">재생음 인식을 시작할 수 없습니다.</string>
+    <string name="waiting">화면 아래쪽 자막을 기다리는 중</string>
+    <string name="permission_error">화면 공유와 다른 앱 위에 표시 권한을 확인하세요.</string>
+    <string name="waiting_audio">대사 대기 중</string>
+    <string name="waiting_text">자막 대기 중</string>
+    <string name="japanese">일본어 자막 준비 중…</string>
+    <string name="fallback">기본 번역으로 전환합니다</string>
+    <string name="loading">번역 모델 준비 중 ·</string>
+    <string name="download_failed">번역 모델 다운로드 실패 · 인터넷 연결을 확인하세요.</string>
+    <string-array name="engines">
+        <item>기기 내 번역</item>
+        <item>OpenAI-compatible API</item>
+        <item>Ollama</item>
+        <item>LibreTranslate</item>
+    </string-array>
+</resources>

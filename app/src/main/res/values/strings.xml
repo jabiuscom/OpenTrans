@@ -1,0 +1,56 @@
+<resources>
+    <string name="app_name">AutoTrans</string>
+    <string name="title">Live video captions</string>
+    <string name="intro">Watch videos with translated subtitles over any app that allows playback capture.</string>
+    <string name="target">Subtitle language</string>
+    <string name="engine">Translation engine</string>
+    <string name="endpoint">Full POST URL</string>
+    <string name="model">Model name on the server</string>
+    <string name="key">Optional API key · session only</string>
+    <string name="local">Audio and text stay on your device. Some languages need a first-time model download.</string>
+    <string name="external">Enter the full endpoint and model. Use HTTPS or 127.0.0.1 without a key. Only recognized text is sent. Requests may incur charges.</string>
+    <string name="start">Start captions</string>
+    <string name="stop">Stop translation</string>
+    <string name="youtube">Open YouTube</string>
+    <string name="no_youtube">YouTube is unavailable.</string>
+    <string name="help">Allow playback capture, then play a video. Drag subtitles to move them or hold to stop. Protected media may block capture.</string>
+    <string name="ocr">Translate text on screen</string>
+    <string name="credits">On-device translation by Google Translate or the optional Japanese to Korean model</string>
+    <string name="stopped">Settings changed. Start again to apply them.</string>
+    <string name="overlay">Allow display over other apps</string>
+    <string name="invalid">Check the full URL and model. Use HTTPS for keys. Remove URL credentials, queries and fragments.</string>
+    <string name="confirm">Send recognized text?</string>
+    <string name="share_voice">Transcripts of playback audio, including other apps, will be sent repeatedly to %1$s. The server may store them or charge per request. Audio stays on the device.</string>
+    <string name="share_screen">Text from the lower screen, possibly including private information, will be sent repeatedly to %1$s. The server may store it or charge per request. Images stay on the device.</string>
+    <string name="restart">Please start again to confirm server settings.</string>
+    <string name="permission">Playback capture requires recording permission.</string>
+    <string name="server_error">Translation server error. Check the address, model and key.</string>
+    <string name="server_failed">Stopped after three server errors. Check connection and credentials.</string>
+    <string name="asr">Loading speech recognition…</string>
+    <string name="ready">Ready · Play a video</string>
+    <string name="speech_error">Speech translation failed. Check the language model.</string>
+    <string name="capture_error">Restart screen sharing.</string>
+    <string name="read_error">Cannot read screen.</string>
+    <string name="ocr_error">Caption recognition or translation failed.</string>
+    <string name="live">Live translation</string>
+    <string name="audio_live">Translating playback</string>
+    <string name="ocr_live">Translating screen text</string>
+    <string name="tap_stop">Tap to stop translation</string>
+    <string name="audio_start">Starting audio translation…</string>
+    <string name="ocr_start">Starting screen translation…</string>
+    <string name="audio_error">Playback capture unavailable. Check permission and speech model.</string>
+    <string name="waiting">Waiting for text near the bottom of the screen</string>
+    <string name="permission_error">Check screen sharing and overlay permissions.</string>
+    <string name="waiting_audio">Waiting for speech</string>
+    <string name="waiting_text">Waiting for text</string>
+    <string name="japanese">Loading Japanese captions…</string>
+    <string name="fallback">Switching to default translation</string>
+    <string name="loading">Loading translation model ·</string>
+    <string name="download_failed">Model download failed. Check your connection.</string>
+    <string-array name="engines">
+        <item>On device</item>
+        <item>OpenAI-compatible API</item>
+        <item>Ollama</item>
+        <item>LibreTranslate</item>
+    </string-array>
+</resources>
