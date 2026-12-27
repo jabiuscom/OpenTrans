@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">AutoTrans</string>
-    <string name="title">영상 자동 자막</string>
-    <string name="intro">영상에서 들리는 말을 번역해 다른 앱 위에 자막으로 보여 줍니다.</string>
     <string name="target">자막 언어</string>
     <string name="engine">번역 방식</string>
     <string name="endpoint">서버 주소 (전체 POST URL)</string>
@@ -14,7 +12,6 @@
     <string name="youtube">YouTube 열기</string>
     <string name="no_youtube">YouTube 앱을 열 수 없습니다.</string>
     <string name="help">공유를 허용하고 영상을 재생하세요. 자막을 끌어 옮기고 길게 누르면 종료합니다. 보호된 영상은 지원하지 않을 수 있습니다.</string>
-    <string name="ocr">화면에 적힌 글자 번역하기</string>
     <string name="credits">기기 내 번역 제공 · Google 번역 또는 일본어 전용 모델</string>
     <string name="stopped">설정을 변경했습니다. 번역을 다시 시작하세요.</string>
     <string name="overlay">다른 앱 위에 표시 허용하기</string>
@@ -53,4 +50,25 @@
         <item>Ollama</item>
         <item>LibreTranslate</item>
     </string-array>
+    <string name="preview">미리보기</string>
+    <string name="audio">영상 음성</string>
+    <string name="screen">화면 글자</string>
+    <string name="appearance">자막 스타일</string>
+    <string name="customize">자막 꾸미기</string>
+    <string name="text_size">글자 크기</string>
+    <string name="backdrop">배경 불투명도</string>
+    <string name="text_color">글자 색상</string>
+    <string name="white">흰색</string>
+    <string name="mint">민트</string>
+    <string name="yellow">연노랑</string>
+    <string name="reset">초기화</string>
+    <string name="done">완료</string>
+    <string name="guide">사용 방법</string>
+    <string name="live_now">번역 중</string>
+    <string name="settings_label">자막 설정</string>
+    <string name="on_device_note">음성은 기기에서만 처리합니다</string>
+    <string name="screen_note" formatted="false">화면 하단 45%에서 글자를 찾습니다</string>
+    <string name="ocr_start_button">화면 번역 시작</string>
+    <string name="style_summary">%1$dsp · %2$d%%</string>
+    <string name="slider_value">%1$s    %2$d%3$s</string>
 </resources>

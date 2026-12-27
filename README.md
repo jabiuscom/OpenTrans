@@ -6,12 +6,19 @@ Watch a video without captions on Android. AutoTrans listens to authorized playb
 
 **Experimental · Android 11+ · arm64-v8a and x86_64 · no API key required by default**
 
+<p>
+  <img src="docs/home-ko.png" alt="Caption settings in Korean" width="260">
+  <img src="docs/style-ko.png" alt="Caption style editor in Korean" width="260">
+</p>
+
 ## Start watching
 
 1. [Build and install](#build) the app. Allow display over other apps.
 2. Pick the language you want to **read**. Leave **On device** selected for local processing.
-3. Tap **Start captions**. Approve Android recording and screen sharing, then play a video. Use single-app sharing when available.
+3. Select **Video audio** and tap **Start captions**. Approve Android recording and screen sharing, then play a video. Use single-app sharing when available.
 4. Drag the caption up or down. Long-press it or use **Stop translation** to end the session.
+
+Tap the landscape or **Caption style** to preview text size, color and background opacity. Adjustments are saved on the phone and applied to active captions. For OCR, choose **Screen text** and tap **Start text translation**.
 
 Audio recognition supports English, Japanese, Mandarin and Korean. Output options are Korean, English, Japanese, Chinese, Spanish, French, German, Italian, Portuguese, Russian, Hindi, Indonesian, Thai and Vietnamese. Actual language pairs depend on the engine. The UI supports English and Korean.
 

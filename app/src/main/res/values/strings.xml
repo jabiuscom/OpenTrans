@@ -1,7 +1,5 @@
 <resources>
     <string name="app_name">AutoTrans</string>
-    <string name="title">Live video captions</string>
-    <string name="intro">Watch videos with translated subtitles over any app that allows playback capture.</string>
     <string name="target">Subtitle language</string>
     <string name="engine">Translation engine</string>
     <string name="endpoint">Full POST URL</string>
@@ -14,7 +12,6 @@
     <string name="youtube">Open YouTube</string>
     <string name="no_youtube">YouTube is unavailable.</string>
     <string name="help">Allow playback capture, then play a video. Drag subtitles to move them or hold to stop. Protected media may block capture.</string>
-    <string name="ocr">Translate text on screen</string>
     <string name="credits">On-device translation by Google Translate or the optional Japanese to Korean model</string>
     <string name="stopped">Settings changed. Start again to apply them.</string>
     <string name="overlay">Allow display over other apps</string>
@@ -53,4 +50,41 @@
         <item>Ollama</item>
         <item>LibreTranslate</item>
     </string-array>
+    <string name="preview">Preview</string>
+    <string name="audio">Video audio</string>
+    <string name="screen">Screen text</string>
+    <string name="appearance">Caption style</string>
+    <string name="customize">Adjust captions</string>
+    <string name="text_size">Text size</string>
+    <string name="backdrop">Background opacity</string>
+    <string name="text_color">Text color</string>
+    <string name="white">White</string>
+    <string name="mint">Mint</string>
+    <string name="yellow">Soft yellow</string>
+    <string name="reset">Reset</string>
+    <string name="done">Done</string>
+    <string name="guide">How to use AutoTrans</string>
+    <string name="live_now">Live</string>
+    <string name="settings_label">Caption settings</string>
+    <string name="on_device_note">Audio stays on this device</string>
+    <string name="screen_note" formatted="false">Reads the lower 45% of your screen</string>
+    <string name="ocr_start_button">Start text translation</string>
+    <string-array name="examples" translatable="false">
+        <item>오늘 노을, 정말 예쁘다.</item>
+        <item>What a sunset.</item>
+        <item>きれいな夕焼けだね。</item>
+        <item>晚霞真美。</item>
+        <item>Qué atardecer.</item>
+        <item>Quel coucher de soleil !</item>
+        <item>Was für ein Abendrot!</item>
+        <item>Che tramonto!</item>
+        <item>Que pôr do sol!</item>
+        <item>Какой закат!</item>
+        <item>क्या खूबसूरत शाम है!</item>
+        <item>Indahnya senja.</item>
+        <item>พระอาทิตย์ตกสวยจัง</item>
+        <item>Hoàng hôn đẹp quá.</item>
+    </string-array>
+    <string name="style_summary">%1$dsp · %2$d%%</string>
+    <string name="slider_value">%1$s    %2$d%3$s</string>
 </resources>

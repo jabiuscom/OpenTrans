@@ -31,6 +31,16 @@ public class CaptionService extends Service {
     private String target;
     private ScreenReader screen;
     private TextView subtitle;
+    private static boolean running;
+    static boolean isRunning() { return running; }
+    static Runnable onStateChange;
+    private static void setRunning(boolean active) {
+        running=active;
+        if (onStateChange!=null) onStateChange.run();
+    }
+    private final SharedPreferences.OnSharedPreferenceChangeListener styleListener=(prefs,key)->{
+        if (subtitle!=null && active()) CaptionStyle.apply(subtitle);
+    };
     private boolean voiceMode;
     private final Runnable hide=()->{if (active()) subtitle.setVisibility(View.GONE);};
     private volatile boolean closed;
@@ -71,17 +81,9 @@ public class CaptionService extends Service {
             projection.registerCallback(events,main);
             TextView view=new TextView(this);
 
-            view.setTextColor(Color.WHITE);
-            view.setTextSize(19);
-            view.setGravity(Gravity.CENTER);
-            view.setPadding(26,12,26,12);
-            view.setMaxLines(4);
+            CaptionStyle.apply(view);
+            view.setMaxLines(5);
             view.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            view.setElevation(6);
-            android.graphics.drawable.GradientDrawable bg=new android.graphics.drawable.GradientDrawable();
-            bg.setColor(0xdf101618);
-            bg.setCornerRadius(getResources().getDisplayMetrics().density*10);
-            view.setBackground(bg);
             view.setText(intent.getBooleanExtra("audio",false)?getString(R.string.audio_start):getString(R.string.ocr_start));
             view.setOnLongClickListener(v->{stopSelf();return true;});
             WindowManager.LayoutParams p=new WindowManager.LayoutParams(-2,-2,
@@ -118,6 +120,8 @@ public class CaptionService extends Service {
             }
             getSystemService(WindowManager.class).addView(view,p);
             subtitle=view;
+            CaptionStyle.preferences(this).registerOnSharedPreferenceChangeListener(styleListener);
+            setRunning(true);
 
             voiceMode=intent.getBooleanExtra("audio",false);
             target=intent.getStringExtra("target");
@@ -194,6 +198,8 @@ public class CaptionService extends Service {
     }
     @Override public void onDestroy() {
         closed=true;
+        setRunning(false);
+        CaptionStyle.preferences(this).unregisterOnSharedPreferenceChangeListener(styleListener);
         if (provider instanceof ServerTranslator) provider.close();
         main.removeCallbacks(hide);
         if (screen!=null) screen.close();
