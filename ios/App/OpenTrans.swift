@@ -31,7 +31,7 @@ struct Signal: View {
         Canvas { context, size in
             for row in 0..<48 {
                 var path = Path()
-                let t = Double(row) / 47
+                let t = CGFloat(row) / 47
                 for x in stride(from: 0.0, through: size.width, by: 1.5) {
                     let u = x / size.width
                     let y = sin(u * 13 + t * 3) * sin(u * .pi) * 56 + (t - 0.5) * 28
