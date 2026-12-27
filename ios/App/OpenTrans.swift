@@ -196,7 +196,7 @@ struct Home: View {
                     }
                 }
         } else {
-            Preview(surface: session.floating.surface).aspectRatio(3, contentMode: .fit)
+            Preview(surface: session.floating.surface).aspectRatio(Floating.aspect, contentMode: .fit)
             HStack {
                 Text(String(localized: "1   Start screen broadcast"))
                 Spacer()

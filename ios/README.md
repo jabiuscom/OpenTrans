@@ -39,7 +39,7 @@ The preparation script downloads the model archive (about 1 GB) and iOS runtime 
 
 iOS manages the floating window through PiP. [ReplayKit](https://developer.apple.com/documentation/replaykit) is incompatible with AVPlayer content. Capture restrictions, protected video, another PiP window or background limits can interrupt audio or close the window.
 
-SenseVoice detects English, Japanese, Mandarin and Korean on the phone. Translation starts at a speech break or after about 2.4 seconds. Processing adds latency. When speech backs up, recent audio takes priority.
+SenseVoice detects English, Japanese, Mandarin and Korean on the phone. OpenTrans looks for pauses and processes up to about four seconds of continuous speech. If a short pause falls near the boundary, the following audio carries over to the next segment. Longer phrases can take more time to appear. Processing adds latency. When speech backs up, recent audio takes priority.
 
 **Show original text** is on by default for new installs. Updates preserve your choice. The original appears first, followed by the translation underneath. Reading time starts when the translation appears. It stays for at least 2.5–7 seconds depending on length, or 6–10 seconds during silence. Only the two most recent waiting translations are kept, so fast dialogue can skip lines.
 

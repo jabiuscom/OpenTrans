@@ -42,8 +42,12 @@ final class Floating: NSObject, AVPictureInPictureSampleBufferPlaybackDelegate, 
         surface.display.sampleBufferRenderer.flush()
     }
 
+    static let width = 960
+    static let height = 384
+    static let aspect = CGFloat(width) / CGFloat(height)
+
     func render(_ text: String, original: String = "") {
-        let width = 960, height = 320
+        let width = Self.width, height = Self.height
         var pixel: CVPixelBuffer?
         guard CVPixelBufferCreate(nil, width, height, kCVPixelFormatType_32BGRA,
             [kCVPixelBufferIOSurfacePropertiesKey: [:] as [String: Any]] as CFDictionary, &pixel) == kCVReturnSuccess,
@@ -53,34 +57,48 @@ final class Floating: NSObject, AVPictureInPictureSampleBufferPlaybackDelegate, 
                                bitsPerComponent: 8, bytesPerRow: CVPixelBufferGetBytesPerRow(pixel),
                                space: CGColorSpaceCreateDeviceRGB(),
                                bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) {
-            ctx.translateBy(x: 0, y: 320)
+            ctx.translateBy(x: 0, y: CGFloat(height))
             ctx.scaleBy(x: 1, y: -1)
             UIGraphicsPushContext(ctx)
             UIColor(red: 0.035, green: 0.047, blue: 0.075, alpha: 1).setFill()
-            UIRectFill(CGRect(x: 0, y: 0, width: 960, height: 320))
+            UIRectFill(CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height)))
             let style = NSMutableParagraphStyle()
             style.alignment = .center
-            // Fit the translation first. Only the source may be shortened.
-            let sourceHeight: CGFloat = original.isEmpty ? 0 : 84
-            var font: CGFloat = 50
+            style.lineBreakStrategy = [.hangulWordPriority, .pushOut]
+            let column = CGFloat(width) - 64
+            let available = CGFloat(height) - 40
+            let bounds = CGSize(width: column, height: 10000)
+            let sourceFont = UIFont.systemFont(ofSize: 42, weight: .medium)
+            let sourceAttributes: [NSAttributedString.Key: Any] = [
+                .font: sourceFont, .paragraphStyle: style,
+                .foregroundColor: UIColor(red: 0.65, green: 0.92, blue: 0.88, alpha: 1)]
+            let line = ceil(sourceFont.lineHeight) + 3
+            let sourceHeight = original.isEmpty ? 0 : min(2 * line, ceil(
+                (original as NSString).boundingRect(with: bounds, options: .usesLineFragmentOrigin,
+                    attributes: sourceAttributes, context: nil).height) + 3)
             var attributes: [NSAttributedString.Key: Any] = [
                 .paragraphStyle: style, .foregroundColor: UIColor.white]
-            var height: CGFloat = 0
-            repeat {
-                attributes[.font] = UIFont.systemFont(ofSize: font, weight: .semibold)
-                height = ceil((text as NSString).boundingRect(with: CGSize(width: 892, height: 10000),
-                    options: .usesLineFragmentOrigin, attributes: attributes, context: nil).height)
-                font -= 2
-            } while height > 294 - sourceHeight && font >= 22
-            let top = max(8, (320 - height - sourceHeight) / 2)
-            let y = top + min(sourceHeight, max(0, 310 - top - height))
-            (text as NSString).draw(in: CGRect(x: 34, y: y, width: 892, height: 316 - y),
-                                      withAttributes: attributes)
-            if y - top >= 40 {
-                attributes[.font] = UIFont.systemFont(ofSize: 32)
-                attributes[.foregroundColor] = UIColor(white: 0.85, alpha: 1)
-                (original as NSString).draw(with: CGRect(x: 34, y: top, width: 892, height: y - top - 4),
-                    options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], attributes: attributes, context: nil)
+            var textHeight: CGFloat = 0
+            var reserved: CGFloat = 0
+            // Keep the original readable on short captions. Reclaim its space for long translations.
+            for size in stride(from: 76, through: 22, by: -2) {
+                attributes[.font] = UIFont.systemFont(ofSize: CGFloat(size), weight: .bold)
+                textHeight = ceil((text as NSString).boundingRect(with: bounds,
+                    options: .usesLineFragmentOrigin, attributes: attributes, context: nil).height) + 4
+                reserved = sourceHeight
+                if size <= 60 && textHeight + reserved + 14 > available { reserved = min(line, reserved) }
+                if size <= 42 && textHeight + reserved + 14 > available { reserved = 0 }
+                if textHeight + reserved + (reserved > 0 ? 14 : 0) <= available { break }
+            }
+            let offset = reserved > 0 ? reserved + 14 : 0
+            let top = max(16, (CGFloat(height) - textHeight - offset) / 2)
+            let y = top + offset
+            let options: NSStringDrawingOptions = [.usesLineFragmentOrigin, .truncatesLastVisibleLine]
+            (text as NSString).draw(with: CGRect(x: 32, y: y, width: column, height: CGFloat(height) - y - 12),
+                                    options: options, attributes: attributes, context: nil)
+            if reserved > 0 {
+                (original as NSString).draw(with: CGRect(x: 32, y: top, width: column, height: reserved),
+                    options: options, attributes: sourceAttributes, context: nil)
             }
             UIGraphicsPopContext()
         }
