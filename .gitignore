@@ -19,3 +19,11 @@ app/src/androidTest/assets/*.pcm
 *.log
 secrets.properties
 google-services.json
+ios/Vendor/
+ios/Models/
+ios/*.xcodeproj/
+ios/Local.xcconfig
+*.p12
+*.mobileprovision
+.DS_Store
+ios/*/Info.plist

@@ -1,0 +1,70 @@
+name: OpenTrans
+options:
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 0.1.0
+    OT_ID: com.jabius.opentrans
+    CODE_SIGN_ENTITLEMENTS: Shared/Group.entitlements
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_OTGroup: group.$(OT_ID)
+targets:
+  OpenTrans:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - path: Shared
+        excludes: ["*.entitlements"]
+      - path: Models
+        type: folder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(OT_ID)
+        SWIFT_OBJC_BRIDGING_HEADER: App/Bridge.h
+        HEADER_SEARCH_PATHS: $(SRCROOT)/Vendor/sherpa-onnx.xcframework/Headers
+        OTHER_LDFLAGS: $(inherited) -lc++ -framework Accelerate -framework CoreML
+    info:
+      path: App/Info.plist
+      properties:
+        OTGroup: group.$(OT_ID)
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        NSLocalNetworkUsageDescription: Connect to a translation server you select on your network.
+    dependencies:
+      - target: Broadcast
+        embed: true
+      - framework: Vendor/sherpa-onnx.xcframework
+        embed: false
+      - framework: Vendor/onnxruntime.xcframework
+        embed: false
+  Broadcast:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Broadcast
+      - path: Shared
+        excludes: ["*.entitlements"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(OT_ID).Broadcast
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Broadcast/Info.plist
+      properties:
+        OTGroup: group.$(OT_ID)
+        CFBundleDisplayName: OpenTrans
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.broadcast-services-upload
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SampleHandler
+          RPBroadcastProcessMode: RPBroadcastProcessModeSampleBuffer
+schemes:
+  OpenTrans:
+    build:
+      targets:
+        OpenTrans: all
