@@ -1,57 +1,20 @@
 # OpenTrans for iPhone
 
-**원문 함께 표시**는 처음 설치할 때 켜져 있습니다. 기존에 저장한 설정은 유지됩니다. 음성을 인식하면 원문이 먼저 보이고, 번역이 끝나면 그 아래에 번역문이 나옵니다.
+[Android and examples](../README.md) · [Watch the YouTube Short](https://www.youtube.com/shorts/8GYHf6QBEtk) · [한국어 설명](README.ko.md)
 
-읽는 시간은 번역문이 화면에 나타난 순간부터 셉니다. 다음 대사가 바로 이어져도 길이에 따라 최소 2.5~7초간 유지하고, 다음 대사가 없으면 6~10초 뒤에 사라집니다. 대사가 빠르게 이어지면 대기 중인 번역은 최근 두 개만 남겨 일부 문장이 건너뛰어질 수 있습니다.
+OpenTrans turns spoken dialogue into translated subtitles. The experimental iPhone app requires iOS 18 or later and an Xcode build. Its controls are in Korean. There is no App Store or TestFlight build.
 
-iOS 18 이상을 대상으로 하는 실험용 SwiftUI 앱입니다. UI는 한국어입니다. iPhone 13 Pro Max에서 설치, 파일 재생 중 영어 음성 인식, 테스트용 개인 서버를 통한 일본어 → 한국어 자막, 샘플 음성을 이용한 PiP 표시를 확인했습니다. 실제 다른 앱의 소리를 받아 자막을 유지하는 동작은 검증이 필요합니다. App Store나 TestFlight 배포본은 없습니다.
-
-[유튜브 쇼츠로 앱 소개 보기](https://www.youtube.com/shorts/8GYHf6QBEtk) · [Android 버전과 사용 예시](../README.ko.md)
-
-### iPhone 13 Pro Max 실기기
+**Start with a local video.** On an iPhone 13 Pro Max we verified English speech recognition during file playback, Japanese-to-Korean subtitles using a private server, and Picture in Picture (PiP) with sample audio. Continuous captions from another app’s audio still need verification.
 
 <p align="center">
-  <img src="../docs/ios/iphone-home.png" width="30%" alt="자막 언어와 번역 방식 선택">
-  <img src="../docs/ios/iphone-en.png" width="30%" alt="영어 음성 인식 중간 결과">
-  <img src="../docs/ios/iphone-ja-ko.png" width="30%" alt="일본어 원문과 개인 서버에서 번역한 한국어 자막">
+  <img src="../docs/ios/iphone-home.png" width="30%" alt="Choosing the subtitle language and translation engine on an iPhone 13 Pro Max">
+  <img src="../docs/ios/iphone-en.png" width="30%" alt="English speech recognized from a test video">
+  <img src="../docs/ios/iphone-ja-ko.png" width="30%" alt="Japanese dialogue with Korean subtitles translated by a private server">
 </p>
 
-앱 안에서 파형과 음성으로 만든 파일을 재생했습니다. 오른쪽의 한국어 자막은 개인 서버에서 번역했습니다.
+## Install on an iPhone
 
-<details>
-<summary>시뮬레이터에서 본 API 설정과 테스트 화면</summary>
-
-<p>
-  <img src="../docs/ios/sim-home.png" width="190" alt="자막 시작">
-  <img src="../docs/ios/sim-providers.png" width="190" alt="Claude API 설정">
-  <img src="../docs/ios/sim-original.png" width="190" alt="영어 음성 인식">
-  <img src="../docs/ios/sim-jp-2.png" width="190" alt="일본어 원문과 한국어 자막">
-</p>
-
-파일 재생 테스트에 사용한 영상은 공개 음성 샘플과 파형으로 만들었습니다. 일본어 자막은 기기 내 음성 인식과 별도의 로컬 번역 서버를 연결한 결과입니다. 시뮬레이터에서 Apple 번역 언어 팩이 없어 원문으로 전환되는 동작도 확인했습니다.
-
-</details>
-
-## 영상 보기
-
-- **동영상 파일 열기**에서 파일 앱에 보관한 보호되지 않은 영상을 선택합니다. 앱에서 재생하면서 첫 오디오 트랙을 읽고 자막을 표시합니다. 처음에는 이 방법으로 Apple 번역에 필요한 언어 팩을 준비하세요. 자막은 앱의 일반 재생 화면에서 확인하세요.
-- **자막 시작**을 누르고 화면 방송 버튼에서 OpenTrans를 선택합니다. 방송 카운트다운이 끝나면 **작은 자막 창 열기**를 누르고 영상 앱으로 이동합니다. 방송을 끝낼 때는 제어 센터에서 화면 방송을 중단하고 OpenTrans에서 자막도 종료하세요.
-- iOS의 작은 창은 시스템이 관리하는 화면 속 화면(PiP)입니다. [ReplayKit](https://developer.apple.com/documentation/replaykit)은 AVPlayer 콘텐츠와 호환되지 않습니다. YouTube 등 앱별 캡처 차단, 보호된 콘텐츠, 다른 PiP와의 충돌, 백그라운드 실행 제한에 따라 소리가 없거나 창이 닫힐 수 있습니다. 이때는 재생 권한이 있는 로컬 파일을 사용하세요.
-- 음성 인식은 SenseVoice를 기기에서 실행합니다. 영어, 일본어, 중국어, 한국어를 자동으로 구분합니다. 문장이 끊기거나 약 2.4초가 지나면 번역을 시도합니다. 기기와 모델에 따라 지연이 추가됩니다. 처리 중 대사가 밀리면 가장 최근 구간을 우선합니다.
-
-## 번역 방식
-
-기본값은 [Apple 번역](https://developer.apple.com/documentation/translation/translationsession)입니다. 지원 언어 쌍과 다운로드 여부는 기기에서 확인하세요. 설치 전에는 인터넷과 사용자 승인이 필요할 수 있습니다. 번역 실패 시 원문을 표시합니다.
-
-**설정 → 번역 방식**에서 OpenAI (GPT), Claude, Gemini를 선택하면 공식 API 주소와 모델이 자동으로 지정됩니다. [서비스별 키 발급과 기본 모델](../README.ko.md#번역-방식)을 참고하세요. 키를 입력하면 **‘Hello’로 연결 확인**으로 예문을 번역해 볼 수 있습니다. 테스트에도 API 요금이 발생할 수 있습니다. 완료를 누르고 시작할 때 전송 주소를 확인하세요. 새 세션마다 키를 다시 입력합니다. 채팅 서비스 구독과 별도 요금이 발생할 수 있습니다.
-
-개인 PC나 별도 서버를 쓰려면 **설정 → 번역 방식**에서 Ollama, OpenAI 호환, LibreTranslate를 선택합니다. 기기가 신뢰하는 인증서가 있는 HTTPS 주소 전체를 입력하세요. 예를 들어 개인망의 Ollama를 인증된 HTTPS 프록시 뒤에 두고 `https://your-host.example/api/chat`과 모델 이름을 입력합니다. OpenAI 호환 주소는 일반적으로 `/v1/chat/completions`, LibreTranslate는 `/translate`로 끝납니다. 휴대폰의 localhost는 PC를 가리키지 않습니다.
-
-서버 모드에서는 매번 시작 전에 목적지를 확인합니다. 인식한 대사와 언어 코드, 필요한 경우 모델명과 키를 전송합니다. 설정을 닫아도 입력값은 앱 메모리에 남으며 키는 세션 시작 후 입력란에서 지웁니다. 종료하면 세션의 키를 해제합니다. [개인정보 처리](../PRIVACY.md)를 확인하세요.
-
-## iPhone에 설치하기
-
-Mac, iOS 18 SDK 이상이 있는 Xcode 16 이상, XcodeGen, 키체인 공유가 가능한 Apple 개발 팀이 필요합니다. 저장소 루트에서 실행하세요.
+Use a Mac with Xcode 16 or later, the iOS 18 SDK or newer, XcodeGen and an Apple development team that supports Keychain Sharing. From the repository root, run these commands.
 
 ```sh
 brew install xcodegen
@@ -61,12 +24,49 @@ xcodegen generate
 open OpenTrans.xcodeproj
 ```
 
-1. Xcode 프로젝트의 Build Settings에서 사용자 정의 설정 `OT_ID`를 자신의 고유한 번들 ID로 변경합니다. 재생성할 때 유지하려면 먼저 `project.yml`의 `OT_ID`를 변경하세요.
-2. OpenTrans와 Broadcast 타깃의 Signing & Capabilities에서 같은 개발 팀을 선택합니다. 두 타깃에 동일한 키체인 접근 그룹 `$(AppIdentifierPrefix)$(OT_ID).audio`가 설정되어 있는지 확인하세요. 프로젝트에 포함된 권한 파일을 사용하면 자동으로 지정됩니다. 확장 번들 ID는 `<OT_ID>.Broadcast`입니다.
-3. iPhone을 연결하고 OpenTrans 스킴으로 실행합니다. 모델과 라이브러리는 [별도 라이선스](../THIRD_PARTY.md)를 따릅니다. 준비 스크립트는 약 1GB의 모델 아카이브와 iOS 런타임을 내려받고 SHA-256을 검증합니다.
+The preparation script downloads the model archive (about 1 GB) and iOS runtime and checks their SHA-256 hashes. See [third-party licenses](../THIRD_PARTY.md).
 
-## 검증
+1. Set `OT_ID` to your own unique bundle ID in the project’s Build Settings. To keep it across regenerations, edit `project.yml` before running XcodeGen.
+2. Select the same team under Signing & Capabilities for OpenTrans and Broadcast. Both targets use the keychain group `$(AppIdentifierPrefix)$(OT_ID).audio` in the included entitlements. The extension ID is `<OT_ID>.Broadcast`.
+3. Connect your iPhone and run the OpenTrans scheme.
 
-GitHub의 [iOS 워크플로](https://github.com/jabiuscom/OpenTrans/actions/workflows/ios.yml)는 모델을 생략하고 서명 없이 기기용 앱과 방송 확장을 빌드합니다. 설치용 빌드에는 반드시 전체 준비 스크립트를 실행하세요.
+## Watch a video
 
-Linux x86_64와 Swift 6에서는 저장소 루트에서 `ios/Tests/linux.sh`로 음성 분할과 서버 설정을 검사할 수 있습니다. `./prepare-model.sh`로 테스트 음성과 모델을 준비한 다음 `ios/Tests/linux.sh --speech`를 실행하면 네 언어를 실제로 인식합니다. 이 검사는 iOS 미디어 프레임워크와 Apple 번역을 실행하지 않습니다.
+- **Local file** — Tap **동영상 파일 열기** (Open video file) and select an unprotected video in Files. OpenTrans reads the first audio track and shows subtitles in its player. Use this mode to prepare Apple translation language packs.
+- **Another app** — Tap **자막 시작** (Start captions), select OpenTrans in the broadcast picker and wait for the countdown. Tap **작은 자막 창 열기** (Open caption window) and switch to your video app. When finished, stop broadcasting in Control Center and stop captions in OpenTrans.
+
+iOS manages the floating window through PiP. [ReplayKit](https://developer.apple.com/documentation/replaykit) is incompatible with AVPlayer content. Capture restrictions, protected video, another PiP window or background limits can interrupt audio or close the window.
+
+SenseVoice detects English, Japanese, Mandarin and Korean on the phone. Translation starts at a speech break or after about 2.4 seconds. Processing adds latency. When speech backs up, recent audio takes priority.
+
+**Show original text** (원문 함께 표시) is on by default for new installs. Updates preserve your choice. The original appears first, followed by the translation underneath. Reading time starts when the translation appears. It stays for at least 2.5–7 seconds depending on length, or 6–10 seconds during silence. Only the two most recent waiting translations are kept, so fast dialogue can skip lines.
+
+## Choose a translation engine
+
+Open **설정 → 번역 방식** (Settings → Translation engine).
+
+- **On device** — [Apple Translation](https://developer.apple.com/documentation/translation/translationsession) is the default. Check language support on your phone. Downloading packs may require internet access and permission. If translation fails, the original appears.
+- **API key** — Choose OpenAI, Claude or Gemini to fill in the endpoint and model. See [keys and default models](../README.md#choose-a-translation-engine). Enter your key and test with **‘Hello’로 연결 확인**. Tests may incur API charges separate from a chat subscription. Enter your key again for each session.
+- **Your own server** — Choose Ollama, OpenAI-compatible or LibreTranslate. Use a full HTTPS endpoint with a certificate trusted by the phone. For Ollama, enter a model name and a URL such as `https://your-host.example/api/chat`. Other common paths are `/v1/chat/completions` and `/translate`. On iPhone, localhost refers to the phone itself.
+
+Confirm the destination before starting a remote session. OpenTrans sends recognized text, language codes and, where required, a model ID and key. Closing settings keeps entries in memory. Starting a session clears the key field and stopping it releases the session key. See [privacy](../PRIVACY.md).
+
+<details>
+<summary>Simulator screenshots and test results</summary>
+
+<p>
+  <img src="../docs/ios/sim-home.png" width="190" alt="Start captions">
+  <img src="../docs/ios/sim-providers.png" width="190" alt="Claude API settings">
+  <img src="../docs/ios/sim-original.png" width="190" alt="Recognized English speech">
+  <img src="../docs/ios/sim-jp-2.png" width="190" alt="Japanese original and Korean translation">
+</p>
+
+Test videos paired public speech samples with waveforms. Japanese speech was recognized locally and translated by a private server. We also verified fallback to the original when Apple language packs were unavailable.
+
+</details>
+
+## Development checks
+
+The [iOS workflow](https://github.com/jabiuscom/OpenTrans/actions/workflows/ios.yml) builds the unsigned app and extension without the model. Run the full preparation script for device installation.
+
+On Linux x86_64 with Swift 6, run `ios/Tests/linux.sh` from the repository root to check audio segmentation, subtitle timing and server settings. Run `./prepare-model.sh` and then `ios/Tests/linux.sh --speech` for speech recognition in four languages. These tests do not exercise iOS media frameworks or Apple Translation.

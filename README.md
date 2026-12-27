@@ -1,6 +1,6 @@
 # OpenTrans
 
-**[Download the Android APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · [Watch the YouTube Short](https://www.youtube.com/shorts/8GYHf6QBEtk) · [한국어 설명](README.ko.md) · [iPhone setup](ios/README.md)
+**[Download the Android APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · [Watch the YouTube Short](https://www.youtube.com/shorts/8GYHf6QBEtk) · [iPhone setup](ios/README.md) · [한국어 설명](README.ko.md)
 
 [![OpenTrans on Android beside an illustrated Japanese train video with English subtitles. Watch the demo on YouTube Shorts.](docs/cover-en.png)](https://www.youtube.com/shorts/8GYHf6QBEtk)
 

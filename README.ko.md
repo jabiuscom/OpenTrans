@@ -1,6 +1,6 @@
 # OpenTrans
 
-**[안드로이드 APK 다운로드](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · [유튜브 쇼츠로 보기](https://www.youtube.com/shorts/8GYHf6QBEtk) · [iPhone 설치 안내](ios/README.md) · [English](README.md)
+**[안드로이드 APK 다운로드](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · [유튜브 쇼츠로 보기](https://www.youtube.com/shorts/8GYHf6QBEtk) · [iPhone 설치 안내](ios/README.ko.md) · [English](README.md)
 
 [![OpenTrans 시작 화면과 일본어 여행 영상에 한국어 자막이 뜨는 예시. 누르면 유튜브 쇼츠가 열립니다.](docs/cover-ko.png)](https://www.youtube.com/shorts/8GYHf6QBEtk)
 
@@ -53,7 +53,7 @@
 
 - Android에서 영어·일본어·중국어·한국어 음성을 자동으로 구분합니다. 자막 언어는 한국어, 영어, 일본어, 중국어, 스페인어, 프랑스어, 독일어, 이탈리아어, 포르투갈어, 러시아어, 힌디어, 인도네시아어, 태국어, 베트남어 중에서 고를 수 있습니다. 번역 방식에 따라 지원하는 언어 조합이 다릅니다.
 - 일반 모드에서는 약 1.2초 분량의 음성부터 인식을 시도합니다. 실제 표시까지 인식과 번역 시간이 더 필요하며, 문장이 이어지면 자막이 수정될 수 있습니다. 녹음이나 캡처가 차단된 영상에는 자막이 나오지 않을 수 있습니다.
-- **[iPhone 실험판](ios/README.md)**은 iOS 18 이상에서 Xcode로 설치합니다. 기기에 저장된 동영상 재생은 실기기에서 확인했습니다. 다른 앱의 소리를 받아 작은 자막 창을 유지하는 기능은 아직 검증 중입니다. APK는 Android 전용입니다.
+- **[iPhone 실험판](ios/README.ko.md)**은 iOS 18 이상에서 Xcode로 설치합니다. 기기에 저장된 동영상 재생은 실기기에서 확인했습니다. 다른 앱의 소리를 받아 작은 자막 창을 유지하는 기능은 아직 검증 중입니다. APK는 Android 전용입니다.
 
 <details>
 <summary>기존 개발용 앱과 설치가 충돌할 때</summary>
