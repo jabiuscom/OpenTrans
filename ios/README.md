@@ -2,7 +2,20 @@
 
 iOS 18 이상을 대상으로 하는 실험용 SwiftUI 앱입니다. UI는 한국어입니다. iPhone 13 Pro Max에서 설치, 파일 재생 중 영어 음성 인식, 테스트용 개인 서버를 통한 일본어 → 한국어 자막, 샘플 음성을 이용한 PiP 표시를 확인했습니다. 실제 다른 앱의 소리를 받아 자막을 유지하는 동작은 검증이 필요합니다. App Store나 TestFlight 배포본은 없습니다.
 
-### iPhone 13 Pro Max 시뮬레이터
+[유튜브 쇼츠로 앱 소개 보기](https://www.youtube.com/shorts/8GYHf6QBEtk) · [Android 버전과 사용 예시](../README.ko.md)
+
+### iPhone 13 Pro Max 실기기
+
+<p align="center">
+  <img src="../docs/ios/iphone-home.png" width="30%" alt="자막 언어와 번역 방식 선택">
+  <img src="../docs/ios/iphone-en.png" width="30%" alt="영어 음성 인식 중간 결과">
+  <img src="../docs/ios/iphone-ja-ko.png" width="30%" alt="일본어 원문과 개인 서버에서 번역한 한국어 자막">
+</p>
+
+앱 안에서 파형과 음성으로 만든 파일을 재생했습니다. 오른쪽의 한국어 자막은 개인 서버에서 번역했습니다.
+
+<details>
+<summary>시뮬레이터에서 본 API 설정과 테스트 화면</summary>
 
 <p>
   <img src="../docs/ios/sim-home.png" width="190" alt="자막 시작">
@@ -12,6 +25,8 @@ iOS 18 이상을 대상으로 하는 실험용 SwiftUI 앱입니다. UI는 한�
 </p>
 
 파일 재생 테스트에 사용한 영상은 공개 음성 샘플과 파형으로 만들었습니다. 일본어 자막은 기기 내 음성 인식과 별도의 로컬 번역 서버를 연결한 결과입니다. 시뮬레이터에서 Apple 번역 언어 팩이 없어 원문으로 전환되는 동작도 확인했습니다.
+
+</details>
 
 ## 영상 보기
 

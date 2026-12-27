@@ -1,44 +1,76 @@
 # OpenTrans
 
-**[⬇ Download Android APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · Android 11+ · [Releases and SHA-256](https://github.com/jabiuscom/OpenTrans/releases/latest)
+**[Download the Android APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · [Watch the YouTube Short](https://www.youtube.com/shorts/8GYHf6QBEtk) · [한국어 설명](README.ko.md) · [iPhone setup](ios/README.md)
 
-[iPhone experimental build and setup](ios/README.md) · iOS 18+ · Korean interface · File playback tested on iPhone 13 Pro Max
+[![OpenTrans on Android beside an illustrated Japanese train video with English subtitles. Watch the demo on YouTube Shorts.](docs/cover-en.png)](https://www.youtube.com/shorts/8GYHf6QBEtk)
 
-[한국어 사용법](README.ko.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
+**Watch videos in your language, even when the creator hasn’t added subtitles.** OpenTrans listens to the audio playing on your phone, detects the spoken language and displays translated subtitles over the video. On Android, you can keep watching in YouTube or another player that allows audio capture.
 
-Watch a video without captions on Android. OpenTrans listens to authorized playback audio, recognizes the language on the phone, and displays a movable translated subtitle over the video. An optional OCR mode reads text near the bottom of the screen.
+Choose the language you want to read. Speech recognition runs on your phone. Start with on-device translation for free, connect your own computer or use an API key.
 
-**Experimental · Android 11+ · arm64-v8a and x86_64 · no API key required by default**
+## What you’ll see
 
-<p>
-  <img src="docs/home-ko.png" alt="Caption settings in Korean" width="215">
-  <img src="docs/route-ko.png" alt="OpenTrans" width="215">
-  <img src="docs/style-ko.png" alt="Caption style editor in Korean" width="215">
+The train scene above is an illustration. These examples show how speech could appear with **Show original text** enabled. The wording depends on the audio and translation model.
+
+| Spoken language | What you hear | What you read in English |
+| --- | --- | --- |
+| Japanese · travel | これが終電です。 | It’s the last train. |
+| Mandarin · cooking | 先关火，再加葱花。 | Turn off the heat, then add the scallions. |
+| Korean · tutorial | 저장하기 전에 미리 볼 수 있어요. | You can preview it before saving. |
+
+### On a real phone
+
+<p align="center">
+  <img src="docs/ios/iphone-home.png" width="30%" alt="OpenTrans home screen on iPhone 13 Pro Max with Korean selected">
+  <img src="docs/ios/iphone-en.png" width="30%" alt="English speech recognition showing a partial line over the test video">
+  <img src="docs/ios/iphone-ja-ko.png" width="30%" alt="Japanese speech パンを買う translated to Korean 빵을 살거야 in the player">
 </p>
 
-## Start watching
+These **iPhone 13 Pro Max** captures show the home screen, an English line in progress and Japanese speech translated into Korean. The test videos contain speech and a waveform. The last capture used a private translation server and shows **パンを 買う。 → 빵을 살거야.** Short fragments can lose context or produce incorrect numbers.
 
-1. Open the downloaded APK on Android and allow display over other apps. A debug build signed with another key can conflict with the release. Removing the debug app erases its settings.
-2. Pick the language you want to **read**. Leave **On device** selected for local processing.
-3. Tap **Start captions** in the center. Approve Android recording and screen sharing, then play a video. Use single-app sharing when available.
-4. Drag the caption up or down. Long-press it or use **Stop translation** to end the session.
+## Start watching on Android
 
-Open **Settings → Caption style** to preview text size, color and background opacity. Adjustments are saved on the phone and applied to active captions. For OCR, choose **Settings → Input → Screen text** and tap **Start captions**.
+[OpenTrans APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk) · Android 11+ · arm64-v8a and x86_64 · [Release notes and SHA-256](https://github.com/jabiuscom/OpenTrans/releases/latest)
 
-Audio recognition supports English, Japanese, Mandarin and Korean. Output options are Korean, English, Japanese, Chinese, Spanish, French, German, Italian, Portuguese, Russian, Hindi, Indonesian, Thai and Vietnamese. Actual language pairs depend on the engine. The UI supports English and Korean.
+1. Install the APK and allow OpenTrans to display over other apps.
+2. Pick your **Subtitle language** and leave **On device** selected. The first translation for a language may require a model download.
+3. Tap **Start captions**, allow recording and screen sharing, then play your video. OpenTrans uses playback audio and leaves the microphone off.
+4. Drag the subtitle up or down. Long-press it to stop, or tap **Stop translation** in OpenTrans.
 
-The first preview starts after about 1.2 seconds of audio, plus recognition and translation time. Each phrase can change as more speech arrives. The app drops outdated previews if a translation runs slowly. Music, overlapping voices, incomplete sentences and language switches can cause errors. Protected video and apps that prevent playback capture may return silence or a blank image.
+<p align="center">
+  <img src="docs/home-ko.png" width="30%" alt="Galaxy Z Flip7 home screen with the Start captions button">
+  <img src="docs/route-ko.png" width="30%" alt="On-device, local server and external API options on Android">
+  <img src="docs/style-ko.png" width="30%" alt="Android subtitle size, background opacity and text color preview">
+</p>
 
-## Device options
+**Galaxy Z Flip7** · Start captions, choose a translation engine and preview the subtitle style. Tap **Settings → Caption style** to change the size, color and background opacity. If you want to translate existing text instead of speech, **Settings → Input → Screen text** reads the bottom 45% of the screen.
 
-- **Power saving** uses two speech threads instead of three, skips the optional Japanese model and decodes only at pauses or after 3.6 seconds. Defaults on for devices marked low RAM, with fewer than 4 GiB of system memory or up to three available CPU cores. Override it in Settings.
-- **Show original text** displays recognized text above the translation.
-- **Switch to on-device if offline** is opt-in. The first server error switches the session to on-device translation, including for authorization errors. Models may require a download.
-- Build with `./gradlew -Pcompact assembleDebug` to omit the Japanese assets even if prepared locally. Speech recognition stays available.
+**What works today**
+
+- The Android app detects English, Japanese, Mandarin and Korean. You can read subtitles in Korean, English, Japanese, Chinese, Spanish, French, German, Italian, Portuguese, Russian, Hindi, Indonesian, Thai or Vietnamese, depending on the engine.
+- In normal mode, recognition starts after about 1.2 seconds of speech. Translation adds time. The text can change as the sentence continues. Protected content or apps that block capture may produce no subtitles.
+- **[iPhone · iOS 18+](ios/README.md)** is an experimental Xcode build with Korean controls. Local file playback was tested on a physical phone. Capturing another app’s audio and keeping subtitles visible in Picture in Picture still need verification. The APK is for Android only.
+
+<details>
+<summary>Installing over a development build</summary>
+
+A debug build signed with a different key can conflict with the release. Removing the debug app erases its settings.
+
+</details>
 
 ## Choose a translation engine
 
-**Use a provider key directly.** Choose **External API → Server type → OpenAI (GPT), Claude or Gemini**. Enter your own API key, keep or edit the suggested model ID, then use **Test with “Hello”**. No custom URL is required. Keys are session-only. These services translate recognized text. Audio recognition stays local. API billing is separate from a ChatGPT subscription.
+| What you want | Select | How it works |
+| --- | --- | --- |
+| Free translation on your phone | **On device** | The public APK uses SenseVoiceSmall for speech and ML Kit for translation. iPhone uses Apple Translation. |
+| Run a model on your computer | **Local server** | Connect Android over USB to a local service such as Ollama. For Wi-Fi or iPhone, use a trusted HTTPS endpoint. |
+| Use a hosted model | **External API** | Choose OpenAI, Claude or Gemini. Recognized text goes to that provider and charges may apply. |
+
+**Check the transcript first.** Enable **Show original text**. If the words are already wrong, switching translation models may leave the error intact. If the words are right but the subtitle sounds unnatural, compare the same clip across engines. **Test with “Hello”** checks connectivity and response time.
+
+### Connect an API key
+
+Choose **External API → Server type → OpenAI (GPT), Claude or Gemini**. Enter your own API key, keep or edit the suggested model ID, then use **Test with “Hello”**. No custom URL is required. Keys are session-only. These services translate recognized text. Audio recognition stays local. API billing is separate from a ChatGPT subscription.
 
 | Provider | Default model | Key |
 | --- | --- | --- |
@@ -46,11 +78,14 @@ The first preview starts after about 1.2 seconds of audio, plus recognition and 
 | Claude | `claude-haiku-4-5` | [Claude Console](https://platform.claude.com/settings/keys) |
 | Gemini | `gemini-3.1-flash-lite` | [Google AI Studio](https://aistudio.google.com/apikey) |
 
-Select **Local server** for 127.0.0.1 on this phone or via USB, or **External API** for HTTPS, including a server on your own network. Choose the protocol and enter its full endpoint. **Test with “Hello”** sends a single example and shows the response and elapsed time. It may incur a charge. Only text translation is delegated. Speech recognition and OCR still run on Android.
+You can change the suggested model ID. The app sends text for translation, so entering an audio streaming model ID will not enable a speech-to-speech API. On iPhone, pick a provider in **설정 → 번역 방식**.
+
+### Translate on your own computer
+
+Select **Local server** for 127.0.0.1 on this phone or via USB, or **External API** for HTTPS, including a server on your own network. Choose the protocol and enter its full endpoint. Only text translation is delegated. Speech recognition and OCR still run on Android.
 
 | Engine | Example full POST URL | Setup |
 | --- | --- | --- |
-| On device | No server | ML Kit downloads models on first use. Optional direct Japanese → Korean model below. |
 | OpenAI-compatible API | `http://127.0.0.1:8080/v1/chat/completions` | Enter the model ID served by llama.cpp, LM Studio or a compatible HTTPS provider. |
 | Ollama | `http://127.0.0.1:11434/api/chat` | Enter an installed model name from `ollama list`. |
 | LibreTranslate | `http://127.0.0.1:5000/translate` | Use a self-hosted or hosted instance with the requested language pair. |
@@ -63,9 +98,18 @@ adb reverse tcp:11434 tcp:11434
 
 Pick **Local server → Ollama** in OpenTrans and enter the exact installed model tag. Remove forwarding afterward with `adb reverse --remove tcp:11434`. Forward only a service you trust. Other apps on the phone may also reach that port while forwarding is active.
 
+Two translation models to try on your own server are [Hy-MT2 1.8B](https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF) and [TranslateGemma 4B](https://huggingface.co/google/translategemma-4b-it). Neither ships in the APK. Configure the server for the model’s input template and expose one of the supported API formats above.
+
 The same technique works for other local servers by changing the port. Without forwarding, 127.0.0.1 refers to the phone itself. A compatible inference app on the phone can serve a local model. OpenTrans does not bundle a general-purpose LLM. For wireless access use an HTTPS server with a trusted certificate.
 
-**Use a hosted provider.** Enter a full HTTPS endpoint and model ID, then supply a session key if needed. Chat endpoints use a bearer token. LibreTranslate receives `api_key` in the JSON body. Only non-streaming responses are supported. Raw audio and frames stay on the device. **Recognized text is sent repeatedly to the selected endpoint**, including partial captions and possibly private screen text. Check the destination before confirming. Charges may apply. [Read the data flow](PRIVACY.md).
+**Custom HTTPS servers.** Enter the full endpoint and, for chat services, the model ID. Supply a session key if needed. Chat endpoints use a bearer token. LibreTranslate receives `api_key` in the JSON body. Only non-streaming responses are supported. Raw audio and frames stay on the device. **Recognized text is sent repeatedly to the selected endpoint**, including partial captions and possibly private screen text. Check the destination before confirming. Charges may apply. [Read the data flow](PRIVACY.md).
+
+## Device options
+
+- **Power saving** uses two speech threads instead of three, skips the optional Japanese model and decodes only at pauses or after 3.6 seconds. Defaults on for devices marked low RAM, with fewer than 4 GiB of system memory or up to three available CPU cores. Override it in Settings.
+- **Show original text** displays recognized text above the translation.
+- **Switch to on-device if offline** is opt-in. The first server error switches the session to on-device translation, including for authorization errors. Models may require a download.
+- Build with `./gradlew -Pcompact assembleDebug` to omit the Japanese assets even if prepared locally. Speech recognition stays available.
 
 ## Build
 
@@ -94,3 +138,5 @@ The setup script verifies the runtime downloads and extracts the speech model an
 For compilation and JVM tests without model weights, use `./prepare-model.sh --runtime-only`. Such builds cannot recognize speech. See [CONTRIBUTING.md](CONTRIBUTING.md) for the provider interface, tests and limitations.
 
 Original project code is available under the [MIT License](LICENSE). Dependencies, weights, tokenizers, training data and API services have separate terms.
+
+[Privacy](PRIVACY.md) · [Third-party notices](THIRD_PARTY.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
