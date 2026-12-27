@@ -1,6 +1,6 @@
 # OpenTrans for iPhone
 
-[Android and examples](../README.md) · [Watch the YouTube Short](https://www.youtube.com/shorts/8GYHf6QBEtk) · [한국어 설명](README.ko.md)
+[Android and examples](../README.md) · [Free setup guide](../README.md#use-opentrans-for-free) · [Watch the YouTube Short](https://www.youtube.com/shorts/8GYHf6QBEtk) · [한국어 설명](README.ko.md)
 
 OpenTrans turns spoken dialogue into translated subtitles. The experimental iPhone app requires iOS 18 or later and an Xcode build. The interface supports English and Korean. There is no App Store or TestFlight build.
 

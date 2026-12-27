@@ -1,6 +1,6 @@
 # OpenTrans
 
-**[Download the Android APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · [Watch the YouTube Short](https://www.youtube.com/shorts/8GYHf6QBEtk) · [iPhone setup](ios/README.md) · [한국어 설명](README.ko.md)
+**[Download the Android APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · [Free setup guide](#use-opentrans-for-free) · [Watch the YouTube Short](https://www.youtube.com/shorts/8GYHf6QBEtk) · [iPhone setup](ios/README.md) · [한국어 설명](README.ko.md)
 
 [![OpenTrans on Android beside an illustrated Japanese train video with English subtitles. Watch the demo on YouTube Shorts.](docs/cover-en.png)](https://www.youtube.com/shorts/8GYHf6QBEtk)
 
@@ -62,6 +62,32 @@ A debug build signed with a different key can conflict with the release. Removin
 
 </details>
 
+## Use OpenTrans for free
+
+**For long videos, start on your phone.** The standard app includes on-device translation. You can skip API keys and billing entirely. Pick one of these options.
+
+| Setup | Choose | Cost and limits |
+| --- | --- | --- |
+| Phone only | **On device** on Android or **Apple Translation** on iPhone | No translation API fees or request quotas. Language packs may require an initial download. |
+| Try a different model from your phone | **Gemini free tier** | Requires an API key and internet access. Quotas apply and recognized text goes to Google. |
+| Run a local LLM on your computer | [Connect Ollama](#translate-on-your-own-computer) | No external API charges with a local model. Keep your computer on. Speed depends on hardware. |
+
+### Use your phone without a key
+
+1. On Android, install the [APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk) and allow overlays. Choose your **Subtitle language**, then **Translation engine → On device**.
+2. Connect to Wi-Fi, tap **Start captions**, allow recording and screen sharing, and play a video in another language. If you see only the original, wait for language packs to download and replay the same section.
+3. Turn on **Settings → Show original text** to check recognition. If the transcript is right but the translation sounds awkward, compare the same clip with Gemini or Ollama. The public APK uses [ML Kit](https://developers.google.com/ml-kit/language/translation), which translates between non-English languages through English.
+
+**iPhone** users can [build the app](ios/README.md), select **Settings → Translation engine → Apple Translation** and use **Open video file** to prepare language packs. Capturing audio from other apps is experimental.
+
+### Try the Gemini free tier
+
+1. In [Google AI Studio](https://aistudio.google.com/apikey), verify that the project is on the **free tier** and create a key for that project. Leave paid billing disabled to avoid charges. If the free tier is unavailable, use on-device translation.
+2. On Android choose **Translation engine → External API → Server type → Gemini**. On iPhone choose **Settings → Translation engine → Gemini**. Keep `gemini-3.1-flash-lite`, enter your key and tap **Test with “Hello”**. Tap **Use these settings** on Android or **Done** on iPhone, then start captions.
+3. Frequent requests during long videos can exhaust your [project limits](https://aistudio.google.com/rate-limit). Before starting on Android, enable **Settings → Switch to on-device if offline**. The first failed request switches the rest of that session to your phone. On iPhone, select **Apple Translation** and restart captions.
+
+Check [Google’s pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite) for free input and output eligibility. Connection tests also count. Speech recognition runs locally, but recognized text goes to Google. Under the [unpaid services terms](https://ai.google.dev/gemini-api/terms#unpaid-services), content may be used to improve products. Use on-device translation for private conversations or sensitive videos.
+
 ## Choose a translation engine
 
 | What you want | Select | How it works |
@@ -82,7 +108,7 @@ Choose **External API → Server type → OpenAI (GPT), Claude or Gemini**. Ente
 | Claude | `claude-haiku-4-5` | [Claude Console](https://platform.claude.com/settings/keys) |
 | Gemini | `gemini-3.1-flash-lite` | [Google AI Studio](https://aistudio.google.com/apikey) |
 
-You can change the suggested model ID. The app sends text for translation, so entering an audio streaming model ID will not enable a speech-to-speech API. On iPhone, pick a provider in **설정 → 번역 방식**.
+You can change the suggested model ID. The app sends text for translation, so entering an audio streaming model ID will not enable a speech-to-speech API. On iPhone, pick a provider in **Settings → Translation engine**.
 
 ### Translate on your own computer
 
@@ -94,13 +120,14 @@ Select **Local server** for 127.0.0.1 on this phone or via USB, or **External AP
 | Ollama | `http://127.0.0.1:11434/api/chat` | Enter an installed model name from `ollama list`. |
 | LibreTranslate | `http://127.0.0.1:5000/translate` | Use a self-hosted or hosted instance with the requested language pair. |
 
-**Use a local LLM on your computer.** Start Ollama, install a multilingual model, connect the phone by USB with debugging enabled, and run the following on the computer.
+**Use a local LLM on your computer.** Install [Ollama](https://ollama.com/download) and [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools). Start Ollama, enable USB debugging and connect Android to a trusted computer. Authorize that computer and run these commands to try [Qwen 2.5 3B](https://ollama.com/library/qwen2.5:3b).
 
 ```sh
+ollama pull qwen2.5:3b
 adb reverse tcp:11434 tcp:11434
 ```
 
-Pick **Local server → Ollama** in OpenTrans and enter the exact installed model tag. Remove forwarding afterward with `adb reverse --remove tcp:11434`. Forward only a service you trust. Other apps on the phone may also reach that port while forwarding is active.
+Pick **Translation engine → Local server → Server type → Ollama**. Enter `http://127.0.0.1:11434/api/chat` and `qwen2.5:3b`. No API key is needed. Tap **Test with “Hello”**, then **Use these settings**. Remove forwarding afterward with `adb reverse --remove tcp:11434`. Forward only a service you trust. Other apps on the phone may also reach that port while forwarding is active.
 
 Two translation models to try on your own server are [Hy-MT2 1.8B](https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF) and [TranslateGemma 4B](https://huggingface.co/google/translategemma-4b-it). Neither ships in the APK. Configure the server for the model’s input template and expose one of the supported API formats above.
 

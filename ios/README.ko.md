@@ -8,7 +8,7 @@
 
 iOS 18 이상을 대상으로 하는 실험용 SwiftUI 앱입니다. 앱 화면은 한국어와 영어를 지원합니다. iPhone 13 Pro Max에서 설치, 파일 재생 중 영어 음성 인식, 테스트용 개인 서버를 통한 일본어 → 한국어 자막, 샘플 음성을 이용한 PiP 표시를 확인했습니다. 실제 다른 앱의 소리를 받아 자막을 유지하는 동작은 검증이 필요합니다. App Store나 TestFlight 배포본은 없습니다.
 
-[유튜브 쇼츠로 앱 소개 보기](https://www.youtube.com/shorts/8GYHf6QBEtk) · [Android 버전과 사용 예시](../README.ko.md)
+[유튜브 쇼츠로 앱 소개 보기](https://www.youtube.com/shorts/8GYHf6QBEtk) · [무료 사용 가이드](../README.ko.md#무료로-사용하기) · [Android 버전과 사용 예시](../README.ko.md)
 
 ### iPhone 13 Pro Max 실기기
 

@@ -1,6 +1,6 @@
 # OpenTrans
 
-**[안드로이드 APK 다운로드](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · [유튜브 쇼츠로 보기](https://www.youtube.com/shorts/8GYHf6QBEtk) · [iPhone 설치 안내](ios/README.ko.md) · [English](README.md)
+**[안드로이드 APK 다운로드](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)** · [무료 사용 가이드](#무료로-사용하기) · [유튜브 쇼츠로 보기](https://www.youtube.com/shorts/8GYHf6QBEtk) · [iPhone 설치 안내](ios/README.ko.md) · [English](README.md)
 
 [![OpenTrans 시작 화면과 일본어 여행 영상에 한국어 자막이 뜨는 예시. 누르면 유튜브 쇼츠가 열립니다.](docs/cover-ko.png)](https://www.youtube.com/shorts/8GYHf6QBEtk)
 
@@ -62,6 +62,32 @@
 
 </details>
 
+## 무료로 사용하기
+
+**영상을 오래 본다면 기기 번역부터 시작하세요.** 별도 무료판을 설치하거나 API 키를 발급받을 필요가 없습니다. 아래 세 방법 중 하나만 선택하면 됩니다.
+
+| 사용 환경 | 추천 설정 | 비용과 제한 |
+| --- | --- | --- |
+| 휴대폰만 사용 | Android **이 기기** · iPhone **Apple 번역** | 번역 API 요금과 요청 횟수 제한이 없습니다. 처음에 언어 팩을 내려받을 수 있습니다. |
+| 휴대폰에서 다른 번역 모델을 시험 | **Gemini 무료 등급** | 키와 인터넷이 필요합니다. 무료 한도가 있고 대사가 Google로 전송됩니다. |
+| 내 컴퓨터에서 LLM 실행 | [Ollama 연결하기](#내-컴퓨터에서-번역하기) | 로컬 모델을 쓰면 외부 API 요금이 없습니다. PC를 켜 둬야 하며 속도는 사양에 따라 달라집니다. |
+
+### 휴대폰만으로 시작하기
+
+1. Android에서 [APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk)를 설치하고 다른 앱 위에 표시를 허용합니다. **자막 언어 → 한국어**, **번역 방식 → 이 기기**를 선택합니다.
+2. Wi-Fi에 연결하고 **자막 시작**을 누릅니다. 녹음과 화면 공유를 허용한 뒤 영어 또는 일본어 영상을 재생합니다. 처음에 원문만 보이면 언어 모델 다운로드가 끝난 뒤 같은 구간을 다시 재생하세요.
+3. **설정 → 원문 함께 표시**로 인식 결과를 확인합니다. 원문은 맞는데 일본어 번역이 어색하다면 아래 Gemini 또는 Ollama로 같은 구간을 비교하세요. 공개 APK의 [ML Kit](https://developers.google.com/ml-kit/language/translation)는 일본어를 한국어로 번역할 때 영어를 거칩니다.
+
+**iPhone**은 [설치 안내](ios/README.ko.md)에 따라 앱을 빌드한 뒤 **설정 → 번역 방식 → Apple 번역**을 고릅니다. **동영상 파일 열기**로 먼저 언어 팩을 준비하세요. 다른 앱의 소리 캡처는 실험 기능입니다.
+
+### Gemini 무료 한도로 시험하기
+
+1. [Google AI Studio](https://aistudio.google.com/apikey)에서 **무료 등급인 프로젝트**를 확인하고 그 프로젝트의 키를 만듭니다. 무료로만 쓰려면 유료 결제를 활성화하지 마세요. 무료 등급이 보이지 않으면 기기 번역을 사용하세요.
+2. Android는 **번역 방식 → 외부 API → 서버 종류 → Gemini**, iPhone은 **설정 → 번역 방식 → Gemini**를 선택합니다. 모델은 `gemini-3.1-flash-lite`로 두고 키를 입력한 뒤 **‘Hello’로 연결 확인**을 누릅니다. Android는 **이 설정 사용**, iPhone은 **완료**를 누르고 자막을 시작합니다.
+3. 긴 영상은 짧은 대사마다 요청이 발생해 [프로젝트별 한도](https://aistudio.google.com/rate-limit)에 빨리 도달할 수 있습니다. Android에서 시작 전에 **설정 → 서버 오류 시 기기로 전환**을 켜면 첫 요청 실패 후 이번 세션은 기기 번역으로 이어집니다. iPhone은 **Apple 번역**으로 바꿔 다시 시작하세요.
+
+[Google 가격표](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite)에서 모델의 무료 입력·출력 조건을 확인하세요. 연결 시험도 요청에 포함됩니다. 음성 인식은 휴대폰에서 처리하지만 인식한 글자는 Google에 전송됩니다. [무료 서비스 약관](https://ai.google.dev/gemini-api/terms#unpaid-services)에 따라 내용이 제품 개선에 사용될 수 있으므로 개인적인 대화나 민감한 영상에는 기기 번역을 사용하세요.
+
 ## 번역 방식
 
 | 원하는 사용 방식 | 선택 | 알아둘 점 |
@@ -94,7 +120,14 @@
 | Ollama | 실행 중인 서버의 `/api/chat` 주소와 설치된 모델 이름을 입력합니다. |
 | LibreTranslate | 서버의 `/translate` 주소를 넣습니다. 모델 이름은 필요 없습니다. |
 
-PC에 Ollama가 있다면 USB 디버깅을 허용하고 PC에서 `adb reverse tcp:11434 tcp:11434`를 실행합니다. 앱에서 **로컬 서버 → Ollama**를 고르고 `http://127.0.0.1:11434/api/chat`과 `ollama list`에 나온 모델 이름을 입력하세요. 끝난 뒤 `adb reverse --remove tcp:11434`로 연결을 해제합니다. 연결 중 다른 앱에서도 해당 포트에 접근할 수 있습니다.
+**Android USB 연결 예시** — PC에 [Ollama](https://ollama.com/download)와 [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools)를 설치합니다. Ollama를 실행하고 USB 디버깅을 켠 휴대폰을 연결한 뒤 신뢰하는 PC에서만 연결을 승인하세요. 아래는 [Qwen 2.5 3B](https://ollama.com/library/qwen2.5:3b)를 내려받아 연결하는 예시입니다.
+
+```sh
+ollama pull qwen2.5:3b
+adb reverse tcp:11434 tcp:11434
+```
+
+**번역 방식 → 로컬 서버 → 서버 종류 → Ollama**에서 주소는 `http://127.0.0.1:11434/api/chat`, 모델은 `qwen2.5:3b`로 입력합니다. API 키는 필요 없습니다. **‘Hello’로 연결 확인 → 이 설정 사용**을 누르세요. 다른 모델은 `ollama list`에 나온 이름을 사용하세요. 끝난 뒤 `adb reverse --remove tcp:11434`로 연결을 해제합니다. 연결 중 다른 앱에서도 해당 포트에 접근할 수 있습니다.
 
 개인 서버에 올릴 번역 전용 모델 후보로 [Hy-MT2 1.8B](https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF)와 [TranslateGemma 4B](https://huggingface.co/google/translategemma-4b-it)가 있습니다. 두 모델 모두 APK에는 들어 있지 않습니다. 모델별 입력 형식에 맞게 서버를 구성한 뒤 위 표의 API 형식 중 하나로 연결하세요.
 
