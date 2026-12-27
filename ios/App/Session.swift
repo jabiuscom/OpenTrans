@@ -33,6 +33,7 @@ final class Session: ObservableObject {
         stop()
         settings = config
         let stream = AsyncStream<([Float],UUID)>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        active = true
         do {
             let audio = AVAudioSession.sharedInstance()
             try audio.setCategory(.playback, mode: .default, options: url == nil ? [.mixWithOthers] : [])
@@ -51,7 +52,6 @@ final class Session: ObservableObject {
                 floating.closed = { [weak self] in self?.stop("제어 센터에서 화면 방송도 종료하세요.") }
                 floating.failed = { [weak self] in self?.notice = "작은 창을 시작할 수 없습니다. 잠시 후 다시 시도하세요." }
             }
-            active = true
             show("영상 소리를 기다리는 중…")
             producer = Task {
                 defer { stream.continuation.finish() }
@@ -78,7 +78,8 @@ final class Session: ObservableObject {
                             samples = part.samples
                             end = part.end
                         } else if let pipe {
-                            samples = pipe.drain()
+                            guard let next = pipe.drain() else { stop("방송이 종료되었습니다."); return }
+                            samples = next
                             if floating.paused { chunk = Chunk(); continue }
                             if samples.contains(where: { abs($0) > 0.005 }) { lastAudio = Date() }
                             if Date().timeIntervalSince(lastAudio) > 10 {

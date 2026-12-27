@@ -1,5 +1,7 @@
 # OpenTrans
 
+[iPhone experimental build and setup](ios/README.md) · iOS 18+ · Korean interface · Device verification pending
+
 [한국어 사용법](README.ko.md) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
 
 Watch a video without captions on Android. OpenTrans listens to authorized playback audio, recognizes the language on the phone, and displays a movable translated subtitle over the video. An optional OCR mode reads text near the bottom of the screen.

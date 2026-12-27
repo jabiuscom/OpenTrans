@@ -5,6 +5,7 @@ import Darwin
 // Producer never blocks ReplayKit and never stores audio for a future reader.
 final class AudioPipe {
     private var fd: Int32 = -1
+    private var received = false
     private var path: String? {
         guard let group = Bundle.main.infoDictionary?["OTGroup"] as? String else { return nil }
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?
@@ -15,7 +16,7 @@ final class AudioPipe {
         guard let path else { return false }
         unlink(path)
         guard mkfifo(path, 0o600) == 0 else { return false }
-        fd = open(path, O_RDWR | O_NONBLOCK | O_NOFOLLOW)
+        fd = open(path, O_RDONLY | O_NONBLOCK | O_NOFOLLOW)
         return fd >= 0
     }
 
@@ -38,9 +39,11 @@ final class AudioPipe {
         }
     }
 
-    func drain() -> [Float] {
+    func drain() -> [Float]? {
         var buffer = [Float](repeating: 0, count: 8192)
         let count = buffer.withUnsafeMutableBytes { read(fd, $0.baseAddress, $0.count) }
+        if count == 0 && received { return nil }
+        if count > 0 { received = true }
         return count > 0 ? Array(buffer.prefix(count / 4)) : []
     }
 
@@ -59,8 +62,8 @@ final class MonoAudio {
               let pcm = AVAudioPCMBuffer(pcmFormat: input, frameCapacity: AVAudioFrameCount(frames))
         else { return [] }
         pcm.frameLength = pcm.frameCapacity
-        guard CMSampleBufferCopyPCMDataIntoAudioBufferList(sample, at: 0, frameCount: Int32(frames),
-                                                          into: pcm.mutableAudioBufferList) == noErr else { return [] }
+        do { try sample.copyPCMData(fromRange: 0..<frames, into: pcm.mutableAudioBufferList) }
+        catch { return [] }
         if converter?.inputFormat != input {
             converter = AVAudioConverter(from: input, to: format)
         }

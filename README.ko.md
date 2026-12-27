@@ -1,5 +1,7 @@
 # OpenTrans
 
+[iPhone 실험판 설치 및 사용법](ios/README.md) · iOS 18 이상 · 실기기 검증 전
+
 [English](README.md) · [개인정보 처리](PRIVACY.md) · [외부 구성 요소](THIRD_PARTY.md)
 
 자막이 없는 영상을 볼 때 휴대폰에서 재생되는 말을 인식해 영상 위에 번역 자막을 띄우는 Android 앱입니다. 원어는 영어·일본어·중국어·한국어 중 자동으로 감지합니다. 자막은 14개 언어 중 선택할 수 있습니다.

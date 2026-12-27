@@ -1,5 +1,13 @@
 # What OpenTrans processes
 
+## iPhone experimental build
+
+The file player reads the selected video and its first audio track. The optional ReplayKit extension receives system broadcast samples. It ignores video and microphone buffers and sends only app audio through an in-memory FIFO in the shared App Group. Stop the system broadcast from Control Center as well as ending captions. Other apps can contribute private audio during a broadcast.
+
+SenseVoice runs on the device. By default Apple Translation processes text locally and may download language packs or report usage metrics. Only the target language and bilingual preference are saved by OpenTrans. No audio or transcript files are written. The opt-in server modes send recognized phrases and language codes to the confirmed HTTPS endpoint, with a model name and credentials if configured. The server may store text and charge fees. Keys stay in memory. Redirects are refused. There is no automatic external fallback.
+
+## Android
+
 **Capture is session-based.** Android asks for permission to share the screen. Playback mode uses Android playback capture with recording permission and does not open the microphone. It may receive media, games or other playback from multiple apps. It does not create a video reader. Screen text mode captures frames and reads the lower 45% locally. Prefer sharing a single app. Stop before opening private content.
 
 **On device is the default.** Speech recognition and OCR run on Android. On-device translation uses the optional bundled Japanese-to-Korean model when available, then ML Kit. ML Kit may contact Google for model downloads, configuration and SDK metrics. See [ML Kit data disclosure](https://developers.google.com/ml-kit/android-data-disclosure).

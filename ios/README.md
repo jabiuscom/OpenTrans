@@ -1,0 +1,40 @@
+# OpenTrans for iPhone
+
+iOS 18 이상을 대상으로 하는 실험용 SwiftUI 앱입니다. UI는 한국어입니다. iPhone 실기기에서 다른 앱의 소리를 받아 자막을 유지하는 동작은 아직 검증하지 않았습니다. App Store나 TestFlight 배포본은 없습니다.
+
+## 영상 보기
+
+- **동영상 파일 열기**에서 파일 앱에 보관한 보호되지 않은 영상을 선택합니다. 앱에서 재생하면서 첫 오디오 트랙을 읽고 자막을 표시합니다. 처음에는 이 방법으로 Apple 번역에 필요한 언어 팩을 준비하세요. 자막은 앱의 일반 재생 화면에서 확인하세요.
+- **자막 시작**을 누르고 화면 방송 버튼에서 OpenTrans를 선택합니다. 방송 카운트다운이 끝나면 **작은 자막 창 열기**를 누르고 영상 앱으로 이동합니다. 방송을 끝낼 때는 제어 센터에서 화면 방송을 중단하고 OpenTrans에서 자막도 종료하세요.
+- iOS의 작은 창은 시스템이 관리하는 화면 속 화면(PiP)입니다. [ReplayKit](https://developer.apple.com/documentation/replaykit)은 AVPlayer 콘텐츠와 호환되지 않습니다. YouTube 등 앱별 캡처 차단, 보호된 콘텐츠, 다른 PiP와의 충돌, 백그라운드 실행 제한에 따라 소리가 없거나 창이 닫힐 수 있습니다. 이때는 재생 권한이 있는 로컬 파일을 사용하세요.
+- 음성 인식은 SenseVoice를 기기에서 실행합니다. 영어, 일본어, 중국어, 한국어를 자동으로 구분합니다. 문장이 끊기거나 약 2.4초가 지나면 번역을 시도합니다. 기기와 모델에 따라 지연이 추가됩니다. 처리 중 대사가 밀리면 가장 최근 구간을 우선합니다.
+
+## 번역 방식
+
+기본값은 [Apple 번역](https://developer.apple.com/documentation/translation/translationsession)입니다. 지원 언어 쌍과 다운로드 여부는 기기에서 확인하세요. 설치 전에는 인터넷과 사용자 승인이 필요할 수 있습니다. 번역 실패 시 원문을 표시합니다.
+
+개인 PC나 외부 API를 쓰려면 **설정 → 번역 방식**에서 Ollama, OpenAI 호환, LibreTranslate를 선택합니다. 기기가 신뢰하는 인증서가 있는 HTTPS 주소 전체를 입력하세요. 예를 들어 개인망의 Ollama를 인증된 HTTPS 프록시 뒤에 두고 `https://your-host.example/api/chat`과 모델 이름을 입력합니다. OpenAI 호환 주소는 일반적으로 `/v1/chat/completions`, LibreTranslate는 `/translate`로 끝납니다. 휴대폰의 localhost는 PC를 가리키지 않습니다.
+
+서버 모드에서는 매번 시작 전에 목적지를 확인합니다. 인식한 대사와 언어 코드, 필요한 경우 모델명과 키를 전송합니다. 설정을 닫아도 입력값은 앱 메모리에 남으며 키는 세션 시작 후 입력란에서 지웁니다. 종료하면 세션의 키를 해제합니다. [개인정보 처리](../PRIVACY.md)를 확인하세요.
+
+## iPhone에 설치하기
+
+Mac, iOS 18 SDK 이상이 있는 Xcode 16 이상, XcodeGen, App Groups를 사용할 수 있는 Apple 개발 팀이 필요합니다. 저장소 루트에서 실행하세요.
+
+```sh
+brew install xcodegen
+cd ios
+./prepare.sh
+xcodegen generate
+open OpenTrans.xcodeproj
+```
+
+1. Xcode 프로젝트의 Build Settings에서 사용자 정의 설정 `OT_ID`를 자신의 고유한 번들 ID로 변경합니다. 재생성할 때 유지하려면 먼저 `project.yml`의 `OT_ID`를 변경하세요.
+2. OpenTrans와 Broadcast 타깃의 Signing & Capabilities에서 같은 개발 팀을 선택합니다. 두 타깃에 동일한 App Group인 `group.<OT_ID>`를 등록하고 프로비저닝 프로파일에 포함합니다. 확장 번들 ID는 `<OT_ID>.Broadcast`입니다.
+3. iPhone을 연결하고 OpenTrans 스킴으로 실행합니다. 모델과 라이브러리는 [별도 라이선스](../THIRD_PARTY.md)를 따릅니다. 준비 스크립트는 약 1GB의 모델 아카이브와 iOS 런타임을 내려받고 SHA-256을 검증합니다.
+
+## 검증
+
+GitHub의 [iOS 워크플로](https://github.com/jabiuscom/OpenTrans/actions/workflows/ios.yml)는 모델을 생략하고 서명 없이 기기용 앱과 방송 확장을 빌드합니다. 설치용 빌드에는 반드시 전체 준비 스크립트를 실행하세요.
+
+Linux x86_64와 Swift 6에서는 저장소 루트에서 `ios/Tests/linux.sh`로 음성 분할과 서버 설정을 검사할 수 있습니다. `./prepare-model.sh`로 테스트 음성과 모델을 준비한 다음 `ios/Tests/linux.sh --speech`를 실행하면 네 언어를 실제로 인식합니다. 이 검사는 iOS 미디어 프레임워크와 Apple 번역을 실행하지 않습니다.
