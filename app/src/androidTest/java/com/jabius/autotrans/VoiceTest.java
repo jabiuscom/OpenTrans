@@ -58,6 +58,7 @@ public class VoiceTest {
         SpeechChunk chunk=new SpeechChunk();
         SourceLanguage detector=new SourceLanguage();
         boolean matched=false;
+        boolean amountTogether=false,closingTimeTogether=false;
         boolean translate=lang.equals("en") || lang.equals("ja");
         try(JapaneseTranslator direct=lang.equals("ja") && hasJapanese()?JapaneseModel.open(i.getTargetContext()):null;
             Translator translator=Translation.getClient(new TranslatorOptions.Builder()
@@ -81,6 +82,8 @@ public class VoiceTest {
                     model.decode(stream);
                     String source=SpeechChunk.clean(model.getResult(stream).getText());
                     if (source.isEmpty()) continue;
+                    if (source.contains("五十円") || source.contains("50円")) amountTogether=true;
+                    if (source.contains("下午5点") || source.contains("下午五点")) closingTimeTogether=true;
                     String detected=detector.detect(model.getResult(stream).getLang(),source);
                     if (!lang.equals(detected)) continue;
                     String result=direct!=null?direct.translate(source):translate?Tasks.await(translator.translate(source),10,TimeUnit.SECONDS):source;
@@ -91,5 +94,7 @@ public class VoiceTest {
             }
         }
         assertTrue(lang,matched);
+        if (lang.equals("ja")) assertTrue("Keep 50 and yen in the same segment",amountTogether);
+        if (lang.equals("zh")) assertTrue("Keep 5 PM together",closingTimeTogether);
     }
 }

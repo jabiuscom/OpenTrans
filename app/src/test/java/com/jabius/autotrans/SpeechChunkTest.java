@@ -26,6 +26,16 @@ public class SpeechChunkTest {
         assertEquals(1,chunk.phraseId());
         assertEquals(19200,feed(8192,12).length);
     }
+    @Test public void relativePauseClosesSpeechBeforeHardLimit() {
+        assertNotNull(feed(8000,12));
+        assertNull(feed(6000,5));
+        assertNull(feed(420,1));
+        assertEquals(19*SpeechChunk.BLOCK,feed(390,1).length);
+        assertEquals(1,chunk.phraseId());
+        assertNotNull(feed(200,12));
+        assertNull(feed(200,7));
+    }
+
     @Test public void silence() { assertNull(feed(0,100)); }
     @Test public void pauseAndReset() {
         assertNull(feed(32000,9));
