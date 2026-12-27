@@ -34,6 +34,14 @@
 
 ## 번역 방식
 
+**API 키로 연결하기** — **외부 API → 서버 종류**에서 OpenAI (GPT), Claude, Gemini 중 하나를 선택하세요. 주소는 앱이 고정하고 모델은 자동으로 채웁니다. 본인의 API 키를 입력하고 **‘Hello’로 연결 확인**을 누른 뒤 저장하세요. 다음 세션에는 키를 다시 입력합니다. API 사용료가 발생할 수 있습니다. ChatGPT 구독료와 OpenAI API 사용료는 별도입니다.
+
+| 서비스 | 기본 모델 | 키 발급 |
+| --- | --- | --- |
+| OpenAI | `gpt-4.1-mini` | [OpenAI Platform](https://platform.openai.com/api-keys) |
+| Claude | `claude-haiku-4-5` | [Claude Console](https://platform.claude.com/settings/keys) |
+| Gemini | `gemini-3.1-flash-lite` | [Google AI Studio](https://aistudio.google.com/apikey) |
+
 번역 위치를 먼저 고릅니다. **로컬 서버**는 휴대폰 내 별도 서버 또는 USB로 연결한 PC의 127.0.0.1 포트에 연결합니다. **외부 API**는 신뢰하는 HTTPS 주소를 사용하며 같은 네트워크의 개인 서버도 여기에 해당합니다. 서버 종류를 고르고 전체 주소를 입력하세요. **‘Hello’로 연결 확인**은 짧은 예문을 서버로 보내 응답과 소요 시간을 표시합니다. 유료 서비스에는 요금이 발생할 수 있습니다.
 
 | 방식 | 사용 방법 |

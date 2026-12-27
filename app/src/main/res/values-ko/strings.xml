@@ -49,6 +49,9 @@
         <item>OpenAI 호환</item>
         <item>Ollama</item>
         <item>LibreTranslate</item>
+        <item>OpenAI (GPT)</item>
+        <item>Claude</item>
+        <item>Gemini</item>
     </string-array>
     <string name="preview">미리보기</string>
     <string name="audio">영상 음성</string>
@@ -103,4 +106,6 @@
     <string name="switched">서버 오류로 기기 내 번역으로 전환했습니다.</string>
     <string name="connection">연결 설정</string>
     <string name="usb">USB로 PC의 Ollama를 쓰려면 PC에서 adb reverse tcp:11434 tcp:11434 를 실행하세요. 다른 서버는 포트를 바꾸세요.</string>
+    <string name="required_key">API 키 (필수 · 이번 세션만)</string>
+    <string name="bad_key">API 키와 모델 이름을 확인하세요.</string>
 </resources>

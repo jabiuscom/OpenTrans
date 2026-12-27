@@ -21,7 +21,31 @@ struct CoreTests {
         }
         config.address = "https://server.test/api/chat"
         precondition(config.endpoint != nil)
-        print("Chunk and endpoint checks passed")
+        for (engine,host,header) in [(Engine.openAI,"api.openai.com","Authorization"),
+                                     (.claude,"api.anthropic.com","x-api-key"),
+                                     (.gemini,"generativelanguage.googleapis.com","x-goog-api-key")] {
+            var client = Settings()
+            client.engine = engine
+            client.model = engine.preset!
+            client.address = "https://wrong.test"
+            precondition(client.endpoint == nil)
+            client.key = "fake-key"
+            let req = try client.request(Phrase(text:"ありがとう",source:"ja"))
+            precondition(req.url?.host == host && req.url?.query == nil)
+            precondition(req.value(forHTTPHeaderField: header) == (engine == .openAI ? "Bearer fake-key" : "fake-key"))
+            precondition(!String(decoding:req.httpBody!,as:UTF8.self).contains("fake-key"))
+            let json: [String:Any]
+            switch engine {
+            case .claude: json = ["content":[["type":"text","text":"감사합니다"]]]
+            case .gemini: json = ["candidates":[["finishReason":"STOP","content":["parts":[["thought":true,"text":"skip"],["text":"감사합니다"]]]]]]
+            default: json = ["choices":[["message":["content":"감사합니다"]]]]
+            }
+            let result = try client.parse(json)
+            precondition(result == "감사합니다")
+            client.model = "../other?key=test"
+            precondition(client.endpoint == nil)
+        }
+        print("Chunk, endpoint and provider checks passed")
         guard let fixtures = CommandLine.arguments.dropFirst().first else { return }
         let recognizer = Speech()
         for code in ["en", "ja", "zh", "ko"] {

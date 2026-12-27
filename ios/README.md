@@ -2,6 +2,17 @@
 
 iOS 18 이상을 대상으로 하는 실험용 SwiftUI 앱입니다. UI는 한국어입니다. iPhone 실기기에서 다른 앱의 소리를 받아 자막을 유지하는 동작은 아직 검증하지 않았습니다. App Store나 TestFlight 배포본은 없습니다.
 
+### iPhone 13 Pro Max 시뮬레이터
+
+<p>
+  <img src="../docs/ios/sim-home.png" width="190" alt="자막 시작">
+  <img src="../docs/ios/sim-providers.png" width="190" alt="Claude API 설정">
+  <img src="../docs/ios/sim-original.png" width="190" alt="영어 음성 인식">
+  <img src="../docs/ios/sim-jp-2.png" width="190" alt="일본어 원문과 한국어 자막">
+</p>
+
+파일 재생 테스트에 사용한 영상은 공개 음성 샘플과 파형으로 만들었습니다. 일본어 자막은 기기 내 음성 인식과 별도의 로컬 번역 서버를 연결한 결과입니다. 시뮬레이터에서 Apple 번역 언어 팩이 없어 원문으로 전환되는 동작도 확인했습니다.
+
 ## 영상 보기
 
 - **동영상 파일 열기**에서 파일 앱에 보관한 보호되지 않은 영상을 선택합니다. 앱에서 재생하면서 첫 오디오 트랙을 읽고 자막을 표시합니다. 처음에는 이 방법으로 Apple 번역에 필요한 언어 팩을 준비하세요. 자막은 앱의 일반 재생 화면에서 확인하세요.
@@ -13,7 +24,9 @@ iOS 18 이상을 대상으로 하는 실험용 SwiftUI 앱입니다. UI는 한�
 
 기본값은 [Apple 번역](https://developer.apple.com/documentation/translation/translationsession)입니다. 지원 언어 쌍과 다운로드 여부는 기기에서 확인하세요. 설치 전에는 인터넷과 사용자 승인이 필요할 수 있습니다. 번역 실패 시 원문을 표시합니다.
 
-개인 PC나 외부 API를 쓰려면 **설정 → 번역 방식**에서 Ollama, OpenAI 호환, LibreTranslate를 선택합니다. 기기가 신뢰하는 인증서가 있는 HTTPS 주소 전체를 입력하세요. 예를 들어 개인망의 Ollama를 인증된 HTTPS 프록시 뒤에 두고 `https://your-host.example/api/chat`과 모델 이름을 입력합니다. OpenAI 호환 주소는 일반적으로 `/v1/chat/completions`, LibreTranslate는 `/translate`로 끝납니다. 휴대폰의 localhost는 PC를 가리키지 않습니다.
+**설정 → 번역 방식**에서 OpenAI (GPT), Claude, Gemini를 선택하면 공식 API 주소와 모델이 자동으로 지정됩니다. [서비스별 키 발급과 기본 모델](../README.ko.md#번역-방식)을 참고하세요. 키를 입력하면 **‘Hello’로 연결 확인**으로 예문을 번역해 볼 수 있습니다. 테스트에도 API 요금이 발생할 수 있습니다. 완료를 누르고 시작할 때 전송 주소를 확인하세요. 새 세션마다 키를 다시 입력합니다. 채팅 서비스 구독과 별도 요금이 발생할 수 있습니다.
+
+개인 PC나 별도 서버를 쓰려면 **설정 → 번역 방식**에서 Ollama, OpenAI 호환, LibreTranslate를 선택합니다. 기기가 신뢰하는 인증서가 있는 HTTPS 주소 전체를 입력하세요. 예를 들어 개인망의 Ollama를 인증된 HTTPS 프록시 뒤에 두고 `https://your-host.example/api/chat`과 모델 이름을 입력합니다. OpenAI 호환 주소는 일반적으로 `/v1/chat/completions`, LibreTranslate는 `/translate`로 끝납니다. 휴대폰의 localhost는 PC를 가리키지 않습니다.
 
 서버 모드에서는 매번 시작 전에 목적지를 확인합니다. 인식한 대사와 언어 코드, 필요한 경우 모델명과 키를 전송합니다. 설정을 닫아도 입력값은 앱 메모리에 남으며 키는 세션 시작 후 입력란에서 지웁니다. 종료하면 세션의 키를 해제합니다. [개인정보 처리](../PRIVACY.md)를 확인하세요.
 

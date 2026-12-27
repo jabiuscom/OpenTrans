@@ -49,6 +49,9 @@
         <item>OpenAI compatible</item>
         <item>Ollama</item>
         <item>LibreTranslate</item>
+        <item>OpenAI (GPT)</item>
+        <item>Claude</item>
+        <item>Gemini</item>
     </string-array>
     <string name="preview">Preview</string>
     <string name="audio">Video audio</string>
@@ -119,4 +122,6 @@
     <string name="switched">Server unavailable. Using on-device translation.</string>
     <string name="connection">Connection</string>
     <string name="usb">For USB, run adb reverse tcp:11434 tcp:11434 on the computer. Replace both ports for other servers.</string>
+    <string name="required_key">API key · required for this session</string>
+    <string name="bad_key">Check your API key and model ID.</string>
 </resources>

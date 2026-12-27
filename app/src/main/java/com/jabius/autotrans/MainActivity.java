@@ -255,7 +255,9 @@ public class MainActivity extends Activity {
         subheading.setText(live?R.string.hint_live:access?R.string.hint_access:
                 voice?R.string.hint_audio:R.string.hint_screen);
         languageValue.setText(languages[language]);
-        engineValue.setText(route==0?R.string.phone:route==1?R.string.nearby:R.string.hosted);
+        int provider=prefs.getInt("protocol2",0);
+        if (route==2 && provider>=4 && provider<engines.length) engineValue.setText(engines[provider]);
+        else engineValue.setText(route==0?R.string.phone:route==1?R.string.nearby:R.string.hosted);
     }
 
     private final class Sheet {
@@ -359,7 +361,7 @@ public class MainActivity extends Activity {
         Sheet sheet=new Sheet(dest==1?R.string.nearby:R.string.hosted);
         sheet.note(dest==1?R.string.nearby_info:R.string.remote_info);
         int legacy=prefs.getInt("engine",0);
-        int[] protocol={prefs.getInt("protocol"+dest,legacy>0?legacy:dest==1?2:1)};
+        int[] protocol={prefs.getInt("protocol"+dest,legacy>0?legacy:dest==1?2:4)};
         LinearLayout server=stack(false);
         add(sheet.body,server,14);
         EditText address=input(server,R.string.endpoint,InputType.TYPE_TEXT_VARIATION_URI);
@@ -369,11 +371,15 @@ public class MainActivity extends Activity {
         TextView result=text("",14,MUTED,false);
         Runnable load=()->{
             int p=protocol[0];
+            ServerTranslator.Protocol type=ServerTranslator.Protocol.values()[p-1];
+            boolean direct=type.preset!=null;
+            address.setVisibility(direct?View.GONE:View.VISIBLE);
+            key.setHint(direct?R.string.required_key:R.string.key);
             String prefix=dest+"-"+p;
             String old=prefs.getString("url"+p,"");
             boolean matching=!old.isEmpty() && (old.startsWith("http://127.0.0.1:")==(dest==1));
-            address.setText(prefs.getString("url"+prefix,matching?old:dest==1?URLS[p]:""));
-            model.setText(prefs.getString("model"+prefix,matching?prefs.getString("model"+p,""):""));
+            address.setText(direct?"":prefs.getString("url"+prefix,matching?old:dest==1?URLS[p]:""));
+            model.setText(prefs.getString("model"+prefix,direct?type.preset:matching?prefs.getString("model"+p,""):""));
             model.setVisibility(p==3?View.GONE:View.VISIBLE);
             result.setText("");
             key.setText("");
@@ -383,9 +389,16 @@ public class MainActivity extends Activity {
         sheet.body.addView(selector,2);
         TextView[] choice=new TextView[1];
         choice[0]=row(selector,R.string.protocol,R.drawable.ic_chip,MINT,v->{
-            choose(R.string.protocol,java.util.Arrays.copyOfRange(engines,1,4),protocol[0]-1,pos->{
-                protocol[0]=pos+1;
-                choice[0].setText(engines[pos+1]);
+            int[] ids=dest==1?new int[]{1,2,3}:new int[]{4,5,6,1,2,3};
+            String[] labels=new String[ids.length];
+            int selected=0;
+            for (int i=0;i<ids.length;i++) {
+                labels[i]=engines[ids[i]];
+                if (ids[i]==protocol[0]) selected=i;
+            }
+            choose(R.string.protocol,labels,selected,pos->{
+                protocol[0]=ids[pos];
+                choice[0].setText(engines[protocol[0]]);
                 load.run();
             });
         });
@@ -422,7 +435,7 @@ public class MainActivity extends Activity {
                         test.setEnabled(true);
                     });
                 },"ConnectionTest").start();
-            } catch (IllegalArgumentException e) { result.setText(R.string.invalid); }
+            } catch (IllegalArgumentException e) { result.setText(protocol[0]>=4?R.string.bad_key:R.string.invalid); }
         });
         add(sheet.body,button(R.string.save,0,v->{
             try {
@@ -438,7 +451,7 @@ public class MainActivity extends Activity {
                 sheet.dialog.dismiss();
                 update();
                 if (launch) begin();
-            } catch (IllegalArgumentException e) { result.setText(R.string.invalid); }
+            } catch (IllegalArgumentException e) { result.setText(protocol[0]>=4?R.string.bad_key:R.string.invalid); }
         }),10);
         sheet.show();
     }

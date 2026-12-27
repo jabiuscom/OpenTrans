@@ -71,4 +71,35 @@ public class ServerTranslatorTest {
         assertThrows(IllegalArgumentException.class,()->new ServerTranslator(CHAT,base,"model","secret"));
         assertThrows(IllegalArgumentException.class,()->new ServerTranslator(CHAT,base,"",""));
     }
+
+    @Test public void directProvidersPinEndpointsAndKeepKeysOutOfBody() throws Exception {
+        for (ServerTranslator.Protocol type:new ServerTranslator.Protocol[]{OPENAI,CLAUDE,GEMINI}) {
+            assertThrows(IllegalArgumentException.class,()->new ServerTranslator(type,"",type.preset,""));
+            assertThrows(IllegalArgumentException.class,()->new ServerTranslator(type,"","../x?y","test"));
+            try (ServerTranslator api=new ServerTranslator(type,"https://wrong.test",type.preset,"fake-key")) {
+                okhttp3.Request req=api.request("ja","ko","ありがとう");
+                String host=type==OPENAI?"api.openai.com":type==CLAUDE?"api.anthropic.com":"generativelanguage.googleapis.com";
+                assertEquals(host,req.url().host());
+                assertTrue(req.url().isHttps());
+                assertNull(req.url().query());
+                assertEquals(type==OPENAI?"Bearer fake-key":"fake-key",
+                    req.header(type==OPENAI?"Authorization":type==CLAUDE?"x-api-key":"x-goog-api-key"));
+                okio.Buffer data=new okio.Buffer();
+                req.body().writeTo(data);
+                String body=data.readUtf8();
+                assertFalse(body.contains("fake-key"));
+                assertTrue(body.contains("ありがとう"));
+                JSONObject json=new JSONObject(body);
+                if(type==CLAUDE) {
+                    assertEquals("2023-06-01",req.header("anthropic-version"));
+                    assertTrue(json.has("system"));
+                    assertEquals("감사합니다",api.parse(new JSONObject("{\"content\":[{\"type\":\"text\",\"text\":\"감사합니다\"}]}")));
+                } else if(type==GEMINI) {
+                    assertTrue(json.has("systemInstruction"));
+                    assertTrue(req.url().encodedPath().endsWith(type.preset+":generateContent"));
+                    assertEquals("감사합니다",api.parse(new JSONObject("{\"candidates\":[{\"finishReason\":\"STOP\",\"content\":{\"parts\":[{\"thought\":true,\"text\":\"skip\"},{\"text\":\"감사합니다\"}]}}]}")));
+                } else assertEquals(type.preset,json.getString("model"));
+            }
+        }
+    }
 }

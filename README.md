@@ -36,6 +36,14 @@ The first preview starts after about 1.2 seconds of audio, plus recognition and 
 
 ## Choose a translation engine
 
+**Use a provider key directly.** Choose **External API → Server type → OpenAI (GPT), Claude or Gemini**. Enter your own API key, keep or edit the suggested model ID, then use **Test with “Hello”**. No custom URL is required. Keys are session-only. These services translate recognized text. Audio recognition stays local. API billing is separate from a ChatGPT subscription.
+
+| Provider | Default model | Key |
+| --- | --- | --- |
+| OpenAI | `gpt-4.1-mini` | [OpenAI Platform](https://platform.openai.com/api-keys) |
+| Claude | `claude-haiku-4-5` | [Claude Console](https://platform.claude.com/settings/keys) |
+| Gemini | `gemini-3.1-flash-lite` | [Google AI Studio](https://aistudio.google.com/apikey) |
+
 Select **Local server** for 127.0.0.1 on this phone or via USB, or **External API** for HTTPS, including a server on your own network. Choose the protocol and enter its full endpoint. **Test with “Hello”** sends a single example and shows the response and elapsed time. It may incur a charge. Only text translation is delegated. Speech recognition and OCR still run on Android.
 
 | Engine | Example full POST URL | Setup |

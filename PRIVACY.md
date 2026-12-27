@@ -1,5 +1,9 @@
 # What OpenTrans processes
 
+## Direct provider keys on both platforms
+
+Choosing OpenAI, Claude or Gemini fixes the destination to `api.openai.com`, `api.anthropic.com` or `generativelanguage.googleapis.com`, respectively. Each provider receives text and translation instructions with your API key in a request header. Each request can incur charges. The app does not use your chat service login. Only enter a key you control, with suitable usage restrictions. Never include it in an issue or screenshot.
+
 ## iPhone experimental build
 
 The file player reads the selected video and its first audio track. The optional ReplayKit extension receives system broadcast samples. It ignores video and microphone buffers and sends only app audio through an in-memory FIFO in the shared App Group. Stop the system broadcast from Control Center as well as ending captions. Other apps can contribute private audio during a broadcast.

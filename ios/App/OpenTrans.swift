@@ -45,6 +45,30 @@ struct Signal: View {
     }
 }
 
+private struct Probe: View {
+    let settings: Settings
+    @State private var started = false
+    @State private var status = ""
+
+    var body: some View {
+        Button(started ? "연결 확인 중…" : "‘Hello’로 연결 확인") { started = true }
+            .disabled(started || settings.endpoint == nil)
+            .task(id: started) {
+                guard started else { return }
+                let before = Date()
+                do {
+                    let answer = try await settings.translate(Phrase(text: "Hello", source: "en"))
+                    try Task.checkCancellation()
+                    status = "연결 성공 · \(Int(Date().timeIntervalSince(before)*1000))ms · \(answer.prefix(60))"
+                } catch {
+                    if !Task.isCancelled { status = "연결 실패 · 키와 모델, 사용 한도를 확인하세요." }
+                }
+                started = false
+            }
+        if !status.isEmpty { Text(status).font(.footnote) }
+    }
+}
+
 struct Home: View {
     @StateObject private var session = Session()
     @AppStorage("target") private var target = "ko"
@@ -80,7 +104,7 @@ struct Home: View {
         .alert("서버로 대사를 보낼까요?", isPresented: $confirm) {
             Button("취소", role: .cancel) { selected = nil }
             Button("시작") { begin() }
-        } message: { Text("인식한 문장을 아래 주소로 계속 전송합니다. 요금이 발생할 수 있습니다.\n" + config.address) }
+        } message: { Text("인식한 문장을 아래 주소로 계속 전송합니다. 요금이 발생할 수 있습니다.\n" + (config.endpoint?.absoluteString ?? "")) }
     }
 
     private var content: some View {
@@ -175,19 +199,30 @@ struct Home: View {
         }.frame(minHeight: 64)
     }
 
+    @State private var probeRevision = UUID()
+    private var probeSettings: Settings {
+        var test = config
+        test.target = target == "en" ? "ko" : target
+        return test
+    }
+
     private var preferences: some View {
         NavigationStack {
             Form {
                 Picker("번역 방식", selection: $config.engine) {
                     ForEach(Engine.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }.onChange(of: config.engine) { config.key = ""; config.address = ""; config.model = "" }
+                }.onChange(of: config.engine) { config.key = ""; config.address = ""; config.model = config.engine.preset ?? "" }
                 if config.engine != .device {
                     Section("개인 서버 또는 외부 API") {
-                        TextField("https://…", text: $config.address).keyboardType(.URL)
-                            .onChange(of: config.address) { config.key = "" }
+                        if config.engine.preset == nil {
+                            TextField("https://…", text: $config.address).keyboardType(.URL)
+                                .onChange(of: config.address) { config.key = "" }
+                        }
                         if config.engine != .libre { TextField("모델 이름", text: $config.model) }
-                        SecureField("API 키 (선택)", text: $config.key)
-                        Text("신뢰하는 HTTPS 주소 전체를 입력하세요. 음성은 기기에서 처리하고 대사만 전송합니다.")
+                        SecureField(config.engine.preset == nil ? "API 키 (선택)" : "API 키 · 이번 세션만", text: $config.key)
+                        Probe(settings: probeSettings)
+                            .id(probeRevision)
+                        Text("음성은 iPhone에서 처리합니다. 인식한 대사만 서버로 전송하며 API 요금이 발생할 수 있습니다.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }.textInputAutocapitalization(.never).autocorrectionDisabled()
                 } else {
@@ -196,14 +231,15 @@ struct Home: View {
                 Toggle("원문 함께 표시", isOn: $dual)
             }.navigationTitle("설정").navigationBarTitleDisplayMode(.inline)
                 .toolbar { Button("완료") { settingsOpen = false } }
-        }.presentationDetents([.medium, .large])
+        }.presentationDetents([.fraction(0.66), .large])
+            .onChange(of: config) { probeRevision = UUID() }
     }
 
     private func request(_ url: URL?) {
         selected = url
         if config.engine == .device { begin() }
         else if config.endpoint != nil { confirm = true }
-        else { session.notice = "서버 주소와 모델을 확인하세요."; settingsOpen = true }
+        else { session.notice = "API 키와 모델, 서버 주소를 확인하세요."; settingsOpen = true }
     }
 
     private func begin() {
