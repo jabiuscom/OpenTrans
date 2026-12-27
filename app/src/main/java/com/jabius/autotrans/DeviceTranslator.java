@@ -12,7 +12,7 @@ final class DeviceTranslator implements TranslationProvider {
     private boolean japaneseFailed;
     DeviceTranslator(CaptionService service) {
         this.service=service;
-        try { japaneseFailed=service.getAssets().list("jako").length==0; }
+        try { japaneseFailed=service.economy || service.getAssets().list("jako").length==0; }
         catch (java.io.IOException e) { japaneseFailed=true; }
     }
 

@@ -4,14 +4,18 @@ android {
     packaging { resources { merges += ["META-INF/*.md","META-INF/*.txt"] } }
     packaging { jniLibs { excludes += ["**/libsherpa-onnx-c-api.so","**/libsherpa-onnx-cxx-api.so"] } }
     androidResources { noCompress += "onnx" }
+    if (providers.gradleProperty("compact").isPresent()) {
+        androidResources { ignoreAssetsPatterns.add("jako") }
+        packaging { jniLibs { excludes += ["**/libonnxruntime4j_jni.so"] } }
+    }
     compileSdk 37
     defaultConfig {
         applicationId 'com.jabius.autotrans'
         minSdk 30
         targetSdk 36
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
-        versionCode 7
-        versionName "0.7.0"
+        versionCode 8
+        versionName "0.8.0"
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 }

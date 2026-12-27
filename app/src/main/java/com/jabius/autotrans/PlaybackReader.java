@@ -11,7 +11,7 @@ final class PlaybackReader {
     @SuppressLint("MissingPermission")
     void run(CaptionService service,MediaProjection projection) throws Exception {
         service.display(service.getString(R.string.asr));
-        OfflineRecognizer recognizer=create(service.getAssets());
+        OfflineRecognizer recognizer=create(service.getAssets(),service.economy?2:3);
         try {
             if (!service.active()) return;
             AudioPlaybackCaptureConfiguration capture=new AudioPlaybackCaptureConfiguration.Builder(projection)
@@ -38,7 +38,7 @@ final class PlaybackReader {
         ThreadPoolExecutor decoder=new ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,
                 new ArrayBlockingQueue<>(1),new ThreadPoolExecutor.DiscardOldestPolicy());
         try {
-            SpeechChunk chunk=new SpeechChunk();
+            SpeechChunk chunk=new SpeechChunk(service.economy);
             short[] buffer=new short[BLOCK];
             while (service.active()) {
                 int n=record.read(buffer,0,chunk.nextSize());
@@ -69,10 +69,14 @@ final class PlaybackReader {
     }
 
     static OfflineRecognizer create(android.content.res.AssetManager assets) {
+        return create(assets,3);
+    }
+
+    private static OfflineRecognizer create(android.content.res.AssetManager assets,int threads) {
         OfflineRecognizerConfig config=new OfflineRecognizerConfig();
         OfflineModelConfig model=config.getModelConfig();
         model.setTokens("tokens.txt");
-        model.setNumThreads(3);
+        model.setNumThreads(threads);
         model.getSenseVoice().setModel("model.int8.onnx");
         model.getSenseVoice().setLanguage("auto");
         model.getSenseVoice().setUseInverseTextNormalization(true);

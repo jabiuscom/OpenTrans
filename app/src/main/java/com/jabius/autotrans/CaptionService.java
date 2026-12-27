@@ -22,7 +22,9 @@ public class CaptionService extends Service {
         },30000);
         return id;
     }
-    private TranslationProvider provider;
+    private volatile TranslationProvider provider;
+    boolean economy;
+    private DeviceTranslator backup;
     private int failures;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -68,7 +70,9 @@ public class CaptionService extends Service {
                 .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(intent.getBooleanExtra("audio",false)?getString(R.string.audio_live):getString(R.string.ocr_live))
                 .setContentText(getString(R.string.tap_stop)).setContentIntent(stop).setOngoing(true).build());
         try {
+            economy=DevicePolicy.reduced(this);
             if (intent.hasExtra("session")) {
+                if (intent.getBooleanExtra("backup",false)) backup=new DeviceTranslator(this);
                 if (intent.getLongExtra("session",-1)!=generation || staged==null) {
                     fail(getString(R.string.restart));
                     return START_NOT_STICKY;
@@ -155,6 +159,10 @@ public class CaptionService extends Service {
             if (voiceMode) main.postDelayed(hide,3600);
         });
     }
+    private void displayPair(String source,String result) {
+        boolean dual=CaptionStyle.preferences(this).getBoolean("dual",false);
+        display(dual && !source.equals(result)?source+"\n"+result:result);
+    }
     // Called only on the serial worker. Keep a subtitle through brief OCR misses.
     void translate(String raw, boolean audio, String tag) throws Exception {
         String text=raw.replaceAll("\\s+"," ").trim();
@@ -168,7 +176,7 @@ public class CaptionService extends Service {
         }
         lastSeen=now;
         if (previous.equals(text) && !previous.isEmpty()) {
-            if (audio) display(lastTranslation);
+            if (audio) displayPair(text,lastTranslation);
             return;
         }
         String source=detector.detect(tag,text);
@@ -184,10 +192,18 @@ public class CaptionService extends Service {
             failures=0;
             previous=text;
             lastTranslation=result.isEmpty()?text:result;
-            display(lastTranslation);
+            displayPair(text,lastTranslation);
         } catch (Exception problem) {
             if (closed) return;
             if (!(provider instanceof ServerTranslator)) throw problem;
+            if (backup!=null) {
+                provider.close();
+                provider=backup;
+                backup=null;
+                main.post(()->{if (active()) Toast.makeText(this,R.string.switched,Toast.LENGTH_LONG).show();});
+                translate(text,audio,tag);
+                return;
+            }
             if (++failures>=3) fail(getString(R.string.server_failed));
             else display(getString(R.string.server_error));
         }
@@ -208,7 +224,10 @@ public class CaptionService extends Service {
             projection.stop();
         }
         if (subtitle!=null) getSystemService(WindowManager.class).removeView(subtitle);
-        if (provider instanceof DeviceTranslator) worker.execute(provider::close);
+        worker.execute(()->{
+            if (provider instanceof DeviceTranslator) provider.close();
+            if (backup!=null) backup.close();
+        });
         worker.shutdown();
         super.onDestroy();
     }

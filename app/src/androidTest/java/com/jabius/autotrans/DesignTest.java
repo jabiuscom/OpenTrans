@@ -11,43 +11,79 @@ import static org.junit.Assert.*;
 
 public class DesignTest {
     private final Instrumentation i=InstrumentationRegistry.getInstrumentation();
+    private Activity activity;
 
-    private View find(View root,String value) {
+    private View find(View root,int id) {
+        String value=activity.getString(id);
         if (root instanceof TextView && value.contentEquals(((TextView)root).getText())) return root;
+        if (value.equals(root.getContentDescription())) return root;
         if (root instanceof ViewGroup) {
             ViewGroup parent=(ViewGroup)root;
             for(int k=0;k<parent.getChildCount();k++) {
-                View item=find(parent.getChildAt(k),value);
+                View item=find(parent.getChildAt(k),id);
                 if (item!=null) return item;
             }
         }
         return null;
     }
-    @Test public void preview() throws Exception {
+    private View dialog(int id) {
+        for(View view:WindowInspector.getGlobalWindowViews()) {
+            if (find(view,id)!=null) return view;
+        }
+        throw new AssertionError("Missing panel "+activity.getString(id));
+    }
+    private void click(View view) {
+        while(!view.isClickable()) view=(View)view.getParent();
+        assertTrue(view.performClick());
+    }
+    private void launch() throws Exception {
         Instrumentation.ActivityMonitor monitor=i.addMonitor(MainActivity.class.getName(),null,false);
         i.getTargetContext().startActivity(new Intent(i.getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        Activity a=monitor.waitForActivityWithTimeout(8000);
+        activity=monitor.waitForActivityWithTimeout(8000);
         i.removeMonitor(monitor);
-        assertNotNull(a);
-        Thread.sleep(1200);
+        assertNotNull(activity);
+        Thread.sleep(800);
+    }
+    @Test public void routes() throws Exception {
+        launch();
         i.runOnMainSync(()->{
-            View root=a.findViewById(android.R.id.content);
-            assertNotNull(find(root,a.getString(R.string.audio)));
-            assertNotNull(find(root,a.getString(R.string.screen)));
-            assertNotNull(find(root,a.getString(R.string.target)));
-            ((View)find(root,a.getString(R.string.appearance)).getParent()).performClick();
+            View root=activity.findViewById(android.R.id.content);
+            assertNotNull(find(root,R.string.target));
+            assertNull(find(root,R.string.appearance));
+            click(find(root,R.string.engine));
         });
-        Thread.sleep(1200);
+        Thread.sleep(800);
         i.runOnMainSync(()->{
-            for (View view:WindowInspector.getGlobalWindowViews()) {
-                View done=find(view,a.getString(R.string.done));
-                if (done!=null) {
-                    assertNotNull(find(view,a.getString(R.string.text_color)));
-                    done.performClick();
-                    return;
-                }
-            }
-            fail("No style panel");
+            View panel=dialog(R.string.remote_info);
+            assertNotNull(find(panel,R.string.phone));
+            assertNotNull(find(panel,R.string.hosted));
+            click(find(panel,R.string.nearby));
+        });
+        Thread.sleep(800);
+        i.runOnMainSync(()->{
+            View config=dialog(R.string.test);
+            assertNotNull(find(config,R.string.protocol));
+            assertNotNull(find(config,R.string.save));
+            activity.finish();
+        });
+    }
+    @Test public void preview() throws Exception {
+        launch();
+        i.runOnMainSync(()->click(find(activity.findViewById(android.R.id.content),R.string.settings)));
+        Thread.sleep(800);
+        i.runOnMainSync(()->{
+            View panel=dialog(R.string.appearance);
+            assertNotNull(find(panel,R.string.eco));
+            assertNotNull(find(panel,R.string.backup));
+            assertNotNull(find(panel,R.string.dual));
+            click(find(panel,R.string.appearance));
+        });
+        Thread.sleep(800);
+        i.runOnMainSync(()->{
+            View panel=dialog(R.string.done);
+            assertNotNull(find(panel,R.string.text_color));
+            click(find(panel,R.string.done));
+            activity.finish();
         });
     }
 }

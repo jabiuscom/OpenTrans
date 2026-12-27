@@ -37,6 +37,25 @@ public class SpeechChunkTest {
         assertEquals(19200,feed(0,2).length);
         assertEquals(40000,feed(2000,13).length);
     }
+    @Test public void economySkipsPreviewsAndStillEndsAtPauses() {
+        SpeechChunk limited=new SpeechChunk(true);
+        short[] input=new short[SpeechChunk.BLOCK];
+        Arrays.fill(input,(short)1234);
+        for(int i=0;i<35;i++) assertNull(limited.append(input,input.length));
+        assertEquals(36*input.length,limited.append(input,input.length).length);
+        for(int i=0;i<8;i++) assertNull(limited.append(input,input.length));
+        Arrays.fill(input,(short)0);
+        assertNull(limited.append(input,input.length));
+        assertNull(limited.append(input,input.length));
+        assertEquals(11*input.length,limited.append(input,input.length).length);
+    }
+    @Test public void conservativeDeviceDefaults() {
+        long gb=1024L*1024*1024;
+        assertTrue(DevicePolicy.recommend(true,8*gb,8));
+        assertTrue(DevicePolicy.recommend(false,3*gb,8));
+        assertTrue(DevicePolicy.recommend(false,8*gb,2));
+        assertFalse(DevicePolicy.recommend(false,8*gb,8));
+    }
     @Test public void stripMarkers() {
         assertEquals("こんにちは",SpeechChunk.clean("<|ja|><|NEUTRAL|> こんにちは "));
         assertEquals("ない場合は50円。",SpeechChunk.clean("ない 場 合は50円 。"));

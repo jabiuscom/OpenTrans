@@ -57,7 +57,7 @@ final class ScreenReader {
             if (reader!=null) reader.close();
             reader=ImageReader.newInstance(width,height,PixelFormat.RGBA_8888,3);
             if (display==null) {
-                display=projection.createVirtualDisplay("AutoTrans",width,height,dpi,
+                display=projection.createVirtualDisplay("OpenTrans",width,height,dpi,
                         DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,reader.getSurface(),null,main);
                 if (display==null) throw new IllegalStateException();
             } else {

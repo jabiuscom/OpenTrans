@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">AutoTrans</string>
+    <string name="app_name">OpenTrans</string>
     <string name="target">자막 언어</string>
     <string name="engine">번역 방식</string>
     <string name="endpoint">서버 주소 (전체 POST URL)</string>
@@ -46,7 +46,7 @@
     <string name="download_failed">번역 모델 다운로드 실패 · 인터넷 연결을 확인하세요.</string>
     <string-array name="engines">
         <item>기기 내 번역</item>
-        <item>OpenAI-compatible API</item>
+        <item>OpenAI 호환</item>
         <item>Ollama</item>
         <item>LibreTranslate</item>
     </string-array>
@@ -71,4 +71,36 @@
     <string name="ocr_start_button">화면 번역 시작</string>
     <string name="style_summary">%1$dsp · %2$d%%</string>
     <string name="slider_value">%1$s    %2$d%3$s</string>
+    <string name="settings">설정</string>
+    <string name="input">입력</string>
+    <string name="dual">원문 함께 표시</string>
+    <string name="eco">절전 모드</string>
+    <string name="eco_info">말이 끊기거나 3.6초가 지나면 번역합니다. 음성 처리량을 줄이고 큰 일본어 모델은 사용하지 않습니다.</string>
+    <string name="backup">서버 오류 시 기기로 전환</string>
+    <string name="backup_info">서버 요청이 실패하면 이번 세션은 기기 내 번역으로 계속합니다. 언어 모델 다운로드가 필요할 수 있습니다.</string>
+    <string name="phone">이 기기</string>
+    <string name="nearby">로컬 서버</string>
+    <string name="hosted">외부 API</string>
+    <string name="nearby_info">휴대폰에서 실행 중인 모델이나 USB로 연결한 PC를 사용합니다. 127.0.0.1 주소를 입력하세요.</string>
+    <string name="remote_info">신뢰하는 HTTPS 서버를 사용하세요. 인식된 글자가 전송되며 비용이 발생할 수 있습니다.</string>
+    <string name="test">‘Hello’로 연결 확인</string>
+    <string name="testing">확인 중…</string>
+    <string name="test_ok">%1$dms · 응답 %2$s</string>
+    <string name="test_fail">주소, 키, 모델 이름을 확인하세요</string>
+    <string name="save">이 설정 사용</string>
+    <string name="protocol">서버 종류</string>
+    <string name="protocol_desc">모델이 지원하는 API 형식을 선택하세요.</string>
+    <string name="return_to">공유를 허용한 뒤 영상을 재생하세요.</string>
+    <string name="hint_audio">영상 음성을 번역합니다</string>
+    <string name="hint_screen">화면 속 글자를 번역합니다</string>
+    <string name="edit">변경</string>
+    <string name="sample_source">노을이 정말 아름답네요.</string>
+    <string name="switch_source">입력 변경</string>
+    <string name="access">표시 권한 허용</string>
+    <string name="start_short">자막 시작</string>
+    <string name="hint_access">다른 앱 위에 표시할 수 있도록 허용하세요</string>
+    <string name="hint_live">누르면 자막이 종료됩니다</string>
+    <string name="switched">서버 오류로 기기 내 번역으로 전환했습니다.</string>
+    <string name="connection">연결 설정</string>
+    <string name="usb">USB로 PC의 Ollama를 쓰려면 PC에서 adb reverse tcp:11434 tcp:11434 를 실행하세요. 다른 서버는 포트를 바꾸세요.</string>
 </resources>

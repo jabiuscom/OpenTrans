@@ -6,7 +6,11 @@ import java.util.Arrays;
 final class SpeechChunk {
     static final int RATE=16000, BLOCK=RATE/10;
     private final float[] samples=new float[64*BLOCK];
+    private final boolean economy;
     private int size,quiet,spoken,next=12*BLOCK;
+
+    SpeechChunk() { this(false); }
+    SpeechChunk(boolean economy) { this.economy=economy; }
 
     float[] append(short[] input,int count) {
         long energy=0;
@@ -19,8 +23,8 @@ final class SpeechChunk {
         } else quiet+=count;
         for(int i=0;i<count;i++) samples[size++]=input[i]/32768f;
 
-        boolean end=size==samples.length || quiet>=3*BLOCK || (size>=40*BLOCK && quiet>=2*BLOCK);
-        if (!end && size<next) return null;
+        boolean end=size==samples.length || (economy && size>=36*BLOCK) || quiet>=3*BLOCK || (size>=40*BLOCK && quiet>=2*BLOCK);
+        if (!end && (economy || size<next)) return null;
         float[] result=spoken>=2*BLOCK ? Arrays.copyOf(samples,size) : null;
         if (end) {
             size=quiet=spoken=0;

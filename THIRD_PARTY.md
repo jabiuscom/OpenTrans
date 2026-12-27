@@ -1,6 +1,6 @@
 # Third-party components
 
-The MIT license covers the original AutoTrans sources. Separate terms govern the following components. The repository does not distribute model weights, recordings or a prebuilt application.
+The MIT license covers the original OpenTrans sources. Separate terms govern the following components. The repository does not distribute model weights, recordings or a prebuilt application.
 
 | Component | Role and upstream terms |
 | --- | --- |

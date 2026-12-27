@@ -17,16 +17,14 @@ public class MainActivity extends Activity {
     private static final String[] LANGS={"ko","en","ja","zh","es","fr","de","it","pt","ru","hi","id","th","vi"};
     private static final String[] URLS={"","http://127.0.0.1:8080/v1/chat/completions",
             "http://127.0.0.1:11434/api/chat","http://127.0.0.1:5000/translate"};
-    private static final int MINT=0xff73e8cd, FG=0xfff3f5fc, MUTED=0xffa6afc2, SURFACE=0xff1b202d;
+    private static final int MINT=0xff88f0de, FG=0xfff3f5fc, MUTED=0xffa6afc2, SURFACE=0xff151a25;
     private static final int MATCH=-1, WRAP=-2;
     private SharedPreferences prefs;
-    private LinearLayout server;
-    private EditText address,model,key;
-    private TextView privacy,languageValue,engineValue,styleValue,sample,status;
-    private MaterialButton start,audioButton,screenButton;
+    private TextView languageValue,engineValue,status,subheading;
+    private SignalView signal;
     private boolean voice=true;
-    private int current=-1,language;
-    private ServerTranslator pending;
+    private int route,language;
+    private ServerTranslator saved,pending;
     private String[] languages,engines,examples;
 
     private int dp(int n) { return Math.round(n*getResources().getDisplayMetrics().density); }
@@ -124,7 +122,7 @@ public class MainActivity extends Activity {
         add(list,line,0);
         return value;
     }
-    private EditText input(int hint,int type) {
+    private EditText input(LinearLayout server,int hint,int type) {
         EditText field=new EditText(this);
         field.setSingleLine();
         field.setHint(hint);
@@ -135,7 +133,7 @@ public class MainActivity extends Activity {
         server.addView(field,MATCH,dp(56));
         return field;
     }
-    private FrameLayout preview(TextView caption,boolean badge) {
+    private FrameLayout preview(TextView caption) {
         FrameLayout frame=new FrameLayout(this) {
             @Override protected void onMeasure(int width,int height) {
                 int h=Math.round(MeasureSpec.getSize(width)*.55f);
@@ -145,17 +143,8 @@ public class MainActivity extends Activity {
         frame.setBackground(box(SURFACE,20));
         frame.setClipToOutline(true);
         frame.addView(new SunsetView(this),MATCH,MATCH);
-        if (badge) {
-            status=text("",12,FG,true);
-            status.setPadding(dp(10),dp(5),dp(10),dp(5));
-            status.setBackground(box(0x8c101222,16));
-            FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(WRAP,WRAP,Gravity.TOP|Gravity.START);
-            lp.leftMargin=lp.topMargin=dp(12);
-            frame.addView(status,lp);
-            frame.setContentDescription(getString(R.string.customize));
-            clickable(frame,v->customize());
-        }
-        caption.setText(examples[language]);
+        String original=language==1?examples[0]:examples[1];
+        caption.setText((CaptionStyle.preferences(this).getBoolean("dual",false)?original+"\n":"")+examples[language]);
         CaptionStyle.apply(caption);
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(WRAP,WRAP,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
         lp.bottomMargin=dp(17);
@@ -165,21 +154,21 @@ public class MainActivity extends Activity {
     }
     private LinearLayout header() {
         LinearLayout bar=stack(true);
-        bar.addView(icon(R.drawable.ic_mark,0,31));
-        TextView brand=text(getString(R.string.app_name),23,FG,true);
+        bar.setPadding(dp(22),dp(8),dp(12),dp(8));
+        bar.addView(icon(R.drawable.ic_mark,0,32));
+        TextView brand=text(getString(R.string.app_name),22,FG,true);
         brand.setTypeface(Typeface.DEFAULT_BOLD);
         brand.setLetterSpacing(-.035f);
         brand.setPadding(dp(10),0,0,0);
         bar.addView(brand,new LinearLayout.LayoutParams(0,WRAP,1));
-        ImageView help=icon(R.drawable.ic_help,MUTED,48);
-        help.setPadding(dp(12),dp(12),dp(12),dp(12));
-        help.setContentDescription(getString(R.string.guide));
-        clickable(help,v->new AlertDialog.Builder(this).setTitle(R.string.guide)
-                .setMessage(getString(R.string.help)+"\n\n"+getString(R.string.local)+"\n\n"+getString(R.string.credits))
-                .setPositiveButton(android.R.string.ok,null).show());
-        bar.addView(help);
+        ImageView settings=icon(R.drawable.ic_settings,FG,48);
+        settings.setPadding(dp(12),dp(12),dp(12),dp(12));
+        settings.setContentDescription(getString(R.string.settings));
+        clickable(settings,v->settings());
+        bar.addView(settings);
         return bar;
     }
+
     private void choose(int title,String[] options,int selection,java.util.function.IntConsumer action) {
         new AlertDialog.Builder(this).setTitle(title).setSingleChoiceItems(options,selection,(dialog,pos)->{
             dialog.dismiss();
@@ -190,22 +179,24 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs=getPreferences(0);
-        voice=state==null?prefs.getBoolean("audio",true):state.getBoolean("voice",true);
+        voice=prefs.getBoolean("audio",true);
         language=prefs.getInt("target",Locale.getDefault().getLanguage().equals("ko")?0:1);
         languages=new String[LANGS.length];
         for (int i=0;i<LANGS.length;i++) languages[i]=Locale.forLanguageTag(LANGS[i]).getDisplayLanguage();
         engines=getResources().getStringArray(R.array.engines);
         examples=getResources().getStringArray(R.array.examples);
+        int legacy=prefs.getInt("engine",0);
+        route=prefs.getInt("route",legacy==0?0:prefs.getString("url"+legacy,"").startsWith("https://")?2:1);
         getWindow().setDecorFitsSystemWindows(false);
         ScrollView scroll=new ScrollView(this);
+        scroll.setFillViewport(true);
         scroll.setOnApplyWindowInsetsListener((v,w)->{
-            Insets i=w.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout()|WindowInsets.Type.ime());
+            Insets i=w.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
             v.setPadding(i.left,i.top,i.right,i.bottom);
             return w;
         });
         boolean wide=getResources().getConfiguration().screenWidthDp>=700;
         LinearLayout root=stack(false);
-        root.setPadding(dp(20),dp(10),dp(20),dp(22));
         FrameLayout.LayoutParams wrap=new FrameLayout.LayoutParams(MATCH,WRAP,Gravity.TOP|Gravity.CENTER_HORIZONTAL);
         scroll.addView(root,wrap);
         scroll.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
@@ -215,32 +206,36 @@ public class MainActivity extends Activity {
         setContentView(scroll);
         add(root,header(),0);
         LinearLayout content=stack(wide),left=stack(false),right=stack(false);
-        content.setGravity(Gravity.TOP);
-        add(root,content,14);
+        content.setGravity(Gravity.CENTER);
+        root.addView(content,new LinearLayout.LayoutParams(MATCH,WRAP,1));
+        signal=new SignalView(this);
+        status=text("",25,FG,true);
+        status.setGravity(Gravity.CENTER);
+        subheading=text("",14,MUTED,false);
+        subheading.setGravity(Gravity.CENTER);
+        View.OnClickListener toggle=v->{
+            if (CaptionService.isRunning()) stopService(new Intent(this,CaptionService.class));
+            else begin();
+        };
+        signal.setOnClickListener(toggle);
+        status.setOnClickListener(toggle);
+        int h=getResources().getConfiguration().screenHeightDp;
+        left.addView(signal,MATCH,dp(Math.min(310,Math.max(180,(int)(h*.355f)))));
+        add(left,status,0);
+        add(left,subheading,6);
+        right.setPadding(dp(22),dp(20),dp(22),dp(24));
         if (wide) {
             content.addView(left,new LinearLayout.LayoutParams(0,WRAP,1));
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,WRAP,1);
-            lp.leftMargin=dp(28);
-            content.addView(right,lp);
-        } else { add(content,left,0); add(content,right,20); }
-        sample=new TextView(this);
-        add(left,preview(sample,true),0);
-        LinearLayout modes=stack(true);
-        modes.setBackground(box(SURFACE,16));
-        modes.setPadding(dp(4),dp(4),dp(4),dp(4));
-        audioButton=button(R.string.audio,R.drawable.ic_wave,v->mode(true));
-        screenButton=button(R.string.screen,R.drawable.ic_scan,v->mode(false));
-        for (MaterialButton b:new MaterialButton[]{audioButton,screenButton}) {
-            modes.addView(b,new LinearLayout.LayoutParams(0,WRAP,1));
+            content.addView(right,new LinearLayout.LayoutParams(0,WRAP,1));
+        } else {
+            content.addView(left,new LinearLayout.LayoutParams(MATCH,WRAP,1));
+            left.setGravity(Gravity.CENTER_VERTICAL);
+            add(content,right,0);
         }
-        add(left,modes,18);
-        TextView heading=text(getString(R.string.settings_label),14,MUTED,true);
-        heading.setPadding(dp(3),0,0,0);
-        add(right,heading,0);
         LinearLayout list=stack(false);
-        list.setBackground(box(SURFACE,19));
+        list.setBackground(box(SURFACE,22));
         list.setClipToOutline(true);
-        add(right,list,9);
+        add(right,list,0);
         languageValue=row(list,R.string.target,R.drawable.ic_globe,MINT,v->
                 choose(R.string.target,languages,language,pos->{
                     settingsChanged();
@@ -248,64 +243,204 @@ public class MainActivity extends Activity {
                     prefs.edit().putInt("target",pos).apply();
                     update();
                 }));
-        engineValue=row(list,R.string.engine,R.drawable.ic_chip,0xffb3a2ff,v->
-                choose(R.string.engine,engines,current,this::select));
-        styleValue=row(list,R.string.appearance,R.drawable.ic_type,0xffffb480,v->customize());
-        server=stack(false);
-        server.setBackground(box(SURFACE,16));
-        server.setPadding(dp(12),dp(8),dp(12),dp(8));
-        add(right,server,12);
-        address=input(R.string.endpoint,InputType.TYPE_TEXT_VARIATION_URI);
-        model=input(R.string.model,InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        key=input(R.string.key,InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        privacy=text("",13,MUTED,false);
-        privacy.setGravity(Gravity.CENTER);
-        add(right,privacy,14);
-        start=button(R.string.start,R.drawable.ic_play,v->{
-            if (CaptionService.isRunning()) stopService(new Intent(this,CaptionService.class));
-            else begin();
+        engineValue=row(list,R.string.engine,R.drawable.ic_chip,0xffb3a2ff,v->routes());
+        update();
+    }
+    private void update() {
+        boolean live=CaptionService.isRunning();
+        boolean access=!Settings.canDrawOverlays(this);
+        signal.showLive(live);
+        status.setText(live?R.string.stop:access?R.string.access:R.string.start_short);
+        signal.setContentDescription(status.getText());
+        subheading.setText(live?R.string.hint_live:access?R.string.hint_access:
+                voice?R.string.hint_audio:R.string.hint_screen);
+        languageValue.setText(languages[language]);
+        engineValue.setText(route==0?R.string.phone:route==1?R.string.nearby:R.string.hosted);
+    }
+
+    private final class Sheet {
+        final com.google.android.material.bottomsheet.BottomSheetDialog dialog=
+                new com.google.android.material.bottomsheet.BottomSheetDialog(MainActivity.this);
+        final LinearLayout body=stack(false);
+        Sheet(int label) {
+            android.widget.ScrollView scroll=new android.widget.ScrollView(MainActivity.this);
+            body.setPadding(dp(22),dp(24),dp(22),dp(32));
+            scroll.addView(body);
+            dialog.setContentView(scroll);
+            dialog.getBehavior().setMaxWidth(dp(520));
+            dialog.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+            dialog.getWindow().setDimAmount(.78f);
+            add(body,text(getString(label),21,FG,true),0);
+        }
+        void note(int label) { add(body,text(getString(label),14,MUTED,false),6); }
+        void show() { dialog.show(); }
+    }
+    private void setting(Sheet sheet,int label,String pref,boolean initial,boolean restart) {
+        Switch control=new Switch(this);
+        control.setText(label);
+        control.setTextSize(16);
+        control.setTextColor(FG);
+        control.setMinHeight(dp(50));
+        control.setSwitchPadding(dp(12));
+        SharedPreferences store=CaptionStyle.preferences(this);
+        control.setChecked(store.getBoolean(pref,initial));
+        control.setOnCheckedChangeListener((b,checked)->{
+            if (restart) settingsChanged();
+            store.edit().putBoolean(pref,checked).apply();
         });
-        start.setMinHeight(dp(58));
-        start.setTextSize(17);
-        start.setCornerRadius(dp(17));
-        add(right,start,16);
+        add(sheet.body,control,10);
+    }
+    private void settings() {
+        Sheet sheet=new Sheet(R.string.settings);
+        LinearLayout list=stack(false);
+        add(sheet.body,list,10);
+        row(list,R.string.input,R.drawable.ic_wave,MINT,v->
+                choose(R.string.input,new String[]{getString(R.string.audio),getString(R.string.screen)},voice?0:1,pos->{
+                    settingsChanged();
+                    voice=pos==0;
+                    prefs.edit().putBoolean("audio",voice).apply();
+                    update();
+                    sheet.dialog.dismiss();
+                })).setText(voice?R.string.audio:R.string.screen);
+        row(list,R.string.appearance,R.drawable.ic_type,0xffffbe97,v->{sheet.dialog.dismiss();customize();});
+        setting(sheet,R.string.dual,"dual",false,false);
+        setting(sheet,R.string.eco,"economy",DevicePolicy.reduced(this),true);
+        sheet.note(R.string.eco_info);
+        setting(sheet,R.string.backup,"backup",false,true);
+        sheet.note(R.string.backup_info);
         MaterialButton youtube=button(R.string.youtube,R.drawable.ic_video,v->{
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.youtube.com/"))
                         .setPackage("com.google.android.youtube"));
             } catch (ActivityNotFoundException e) { message(R.string.no_youtube); }
         });
-        tint(youtube,Color.TRANSPARENT,MUTED);
-        add(right,youtube,6);
-        select(prefs.getInt("engine",0));
+        tint(youtube,Color.TRANSPARENT,MINT);
+        add(sheet.body,youtube,12);
+        sheet.note(R.string.help);
+        if (!voice) sheet.note(R.string.screen_note);
+        sheet.note(R.string.credits);
+        sheet.show();
     }
-    private void mode(boolean audio) {
-        if (voice==audio) return;
-        settingsChanged();
-        voice=audio;
-        prefs.edit().putBoolean("audio",audio).apply();
-        update();
-    }
-    private void update() {
-        boolean live=CaptionService.isRunning();
-        status.setText(live?R.string.live_now:R.string.preview);
-        status.setTextColor(live?MINT:FG);
-        languageValue.setText(languages[language]);
-        engineValue.setText(engines[current]);
-        SharedPreferences style=CaptionStyle.preferences(this);
-        styleValue.setText(getString(R.string.style_summary,style.getInt("size",18),style.getInt("opacity",76)));
-        CaptionStyle.apply(sample);
-        sample.setText(examples[language]);
-        for (MaterialButton b:new MaterialButton[]{audioButton,screenButton}) {
-            boolean selected=(b==audioButton)==voice;
-            tint(b,selected?0xff204039:Color.TRANSPARENT,selected?MINT:MUTED);
-            b.setSelected(selected);
+    private void routes() {
+        Sheet sheet=new Sheet(R.string.engine);
+        int[] names={R.string.phone,R.string.nearby,R.string.hosted};
+        int[] notes={R.string.local,R.string.nearby_info,R.string.remote_info};
+        for (int i=0;i<names.length;i++) {
+            int choice=i;
+            LinearLayout item=stack(false);
+            item.setPadding(dp(16),dp(15),dp(16),dp(15));
+            item.setBackground(box(i==route?0xff163332:0xff242935,16));
+            LinearLayout name=stack(true);
+            name.addView(text(getString(names[i]),17,i==route?MINT:FG,true),new LinearLayout.LayoutParams(0,WRAP,1));
+            name.addView(icon(i==route?R.drawable.ic_check:R.drawable.ic_next,MINT,20));
+            add(item,name,0);
+            add(item,text(getString(notes[i]),14,0xffc0c6d5,false),6);
+            clickable(item,v->{
+                sheet.dialog.dismiss();
+                if (choice==0) {
+                    if (route!=0) settingsChanged();
+                    saved=null;
+                    route=0;
+                    prefs.edit().putInt("route",0).apply();
+                    update();
+                } else configure(choice,false);
+            });
+            add(sheet.body,item,14);
         }
-        privacy.setText(current!=0?R.string.external:voice?R.string.on_device_note:R.string.screen_note);
-        start.setText(live?R.string.stop:!Settings.canDrawOverlays(this)?R.string.overlay:
-                voice?R.string.start:R.string.ocr_start_button);
-        start.setIconResource(live?R.drawable.ic_stop:R.drawable.ic_play);
-        tint(start,live?0xffffb4ab:MINT,0xff0b1c1c);
+        sheet.show();
+    }
+    private ServerTranslator serverFor(int dest,int proto,EditText address,EditText model,EditText key) {
+        ServerTranslator result=new ServerTranslator(ServerTranslator.Protocol.values()[proto-1],
+                address.getText().toString(),model.getText().toString(),key.getText().toString());
+        if (result.isLocal()!=(dest==1)) throw new IllegalArgumentException();
+        return result;
+    }
+    private void configure(int dest,boolean launch) {
+        Sheet sheet=new Sheet(dest==1?R.string.nearby:R.string.hosted);
+        sheet.note(dest==1?R.string.nearby_info:R.string.remote_info);
+        int legacy=prefs.getInt("engine",0);
+        int[] protocol={prefs.getInt("protocol"+dest,legacy>0?legacy:dest==1?2:1)};
+        LinearLayout server=stack(false);
+        add(sheet.body,server,14);
+        EditText address=input(server,R.string.endpoint,InputType.TYPE_TEXT_VARIATION_URI);
+        EditText model=input(server,R.string.model,InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        EditText key=input(server,R.string.key,InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        key.setVisibility(dest==1?View.GONE:View.VISIBLE);
+        TextView result=text("",14,MUTED,false);
+        Runnable load=()->{
+            int p=protocol[0];
+            String prefix=dest+"-"+p;
+            String old=prefs.getString("url"+p,"");
+            boolean matching=!old.isEmpty() && (old.startsWith("http://127.0.0.1:")==(dest==1));
+            address.setText(prefs.getString("url"+prefix,matching?old:dest==1?URLS[p]:""));
+            model.setText(prefs.getString("model"+prefix,matching?prefs.getString("model"+p,""):""));
+            model.setVisibility(p==3?View.GONE:View.VISIBLE);
+            result.setText("");
+            key.setText("");
+        };
+        load.run();
+        LinearLayout selector=stack(false);
+        sheet.body.addView(selector,2);
+        TextView[] choice=new TextView[1];
+        choice[0]=row(selector,R.string.protocol,R.drawable.ic_chip,MINT,v->{
+            choose(R.string.protocol,java.util.Arrays.copyOfRange(engines,1,4),protocol[0]-1,pos->{
+                protocol[0]=pos+1;
+                choice[0].setText(engines[pos+1]);
+                load.run();
+            });
+        });
+        choice[0].setText(engines[protocol[0]]);
+        if (dest==1) sheet.note(R.string.usb);
+        MaterialButton test=button(R.string.test,0,v->{});
+        tint(test,Color.TRANSPARENT,MINT);
+        add(sheet.body,test,8);
+        add(sheet.body,result,0);
+        ServerTranslator[] probe={null};
+        sheet.dialog.setOnDismissListener(d->{
+            key.setText("");
+            if (probe[0]!=null) probe[0].close();
+        });
+        test.setOnClickListener(v->{
+            try {
+                ServerTranslator client=serverFor(dest,protocol[0],address,model,key);
+                probe[0]=client;
+                result.setText(R.string.testing);
+                test.setEnabled(false);
+                String output=language==1?"ko":LANGS[language];
+                new Thread(()->{
+                    String msg;
+                    try {
+                        long started=SystemClock.elapsedRealtime();
+                        String answer=client.translate("en",output,"Hello");
+                        msg=getString(R.string.test_ok,SystemClock.elapsedRealtime()-started,answer);
+                    } catch (Exception e) { msg=getString(R.string.test_fail); }
+                    finally { client.close(); }
+                    String response=msg;
+                    runOnUiThread(()->{
+                        if (!sheet.dialog.isShowing()) return;
+                        result.setText(response);
+                        test.setEnabled(true);
+                    });
+                },"ConnectionTest").start();
+            } catch (IllegalArgumentException e) { result.setText(R.string.invalid); }
+        });
+        add(sheet.body,button(R.string.save,0,v->{
+            try {
+                ServerTranslator client=serverFor(dest,protocol[0],address,model,key);
+                settingsChanged();
+                saved=client;
+                route=dest;
+                String prefix=dest+"-"+protocol[0];
+                prefs.edit().putInt("route",dest).putInt("protocol"+dest,protocol[0])
+                        .putString("url"+prefix,client.endpoint.toString())
+                        .putString("model"+prefix,model.getText().toString().trim()).apply();
+                key.setText("");
+                sheet.dialog.dismiss();
+                update();
+                if (launch) begin();
+            } catch (IllegalArgumentException e) { result.setText(R.string.invalid); }
+        }),10);
+        sheet.show();
     }
     private void customize() {
         com.google.android.material.bottomsheet.BottomSheetDialog sheet=
@@ -321,7 +456,7 @@ public class MainActivity extends Activity {
         top.addView(reset);
         add(body,top,0);
         TextView example=new TextView(this);
-        add(body,preview(example,false),10);
+        add(body,preview(example),10);
         SharedPreferences prefs=CaptionStyle.preferences(this);
         SeekBar size=slider(body,R.string.text_size,"size",14,30,18,"sp",example);
         SeekBar opacity=slider(body,R.string.backdrop,"opacity",0,100,76,"%",example);
@@ -398,23 +533,8 @@ public class MainActivity extends Activity {
     private void settingsChanged() {
         if (stopService(new Intent(this,CaptionService.class))) message(R.string.stopped);
     }
-    private void select(int index) {
-        if (index==current) return;
-        if (current!=-1) settingsChanged();
-        current=index;
-        prefs.edit().putInt("engine",index).apply();
-        server.setVisibility(index==0?View.GONE:View.VISIBLE);
-        model.setVisibility(index==3?View.GONE:View.VISIBLE);
-        update();
-        key.setText("");
-        address.setText(prefs.getString("url"+index,URLS[index]));
-        model.setText(prefs.getString("model"+index,""));
-    }
     private void message(int resource) { Toast.makeText(this,resource,Toast.LENGTH_LONG).show(); }
-    @Override protected void onSaveInstanceState(Bundle state) {
-        state.putBoolean("voice",voice);
-        super.onSaveInstanceState(state);
-    }
+
     @Override protected void onResume() {
         super.onResume();
         update();
@@ -428,20 +548,15 @@ public class MainActivity extends Activity {
             requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},1);
             return;
         }
-        if (current==0) { pending=null; share(); return; }
-        final ServerTranslator selected;
-        try {
-            selected=new ServerTranslator(ServerTranslator.Protocol.values()[current-1],
-                    address.getText().toString(),model.getText().toString(),key.getText().toString());
-        } catch (IllegalArgumentException e) { message(R.string.invalid); return; }
+        if (route==0) { pending=null; share(); return; }
+        if (saved==null) { configure(route,true); return; }
+        final ServerTranslator selected=saved;
         new AlertDialog.Builder(this).setTitle(R.string.confirm)
                 .setMessage(getString(voice?R.string.share_voice:R.string.share_screen,selected.endpoint.toString()))
                 .setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(R.string.start,(d,w)->{
                     pending=selected;
-                    prefs.edit().putString("url"+current,selected.endpoint.toString())
-                            .putString("model"+current,model.getText().toString().trim()).apply();
-                    key.setText("");
+                    saved=null;
                     share();
                 }).show();
     }
@@ -457,8 +572,9 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int code,int result,Intent data) {
         super.onActivityResult(code,result,data);
         if (code==2 && result==RESULT_OK && data!=null) {
-            if (current!=0 && pending==null) { message(R.string.restart); return; }
+            if (route!=0 && pending==null) { message(R.string.restart); return; }
             Intent service=new Intent(this,CaptionService.class).putExtra("grant",data)
+                    .putExtra("backup",CaptionStyle.preferences(this).getBoolean("backup",false))
                     .putExtra("audio",voice).putExtra("target",LANGS[language]);
             if (pending!=null) service.putExtra("session",CaptionService.stage(pending));
             startForegroundService(service);
