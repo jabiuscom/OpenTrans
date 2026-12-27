@@ -95,7 +95,7 @@ final class Floating: NSObject, AVPictureInPictureSampleBufferPlaybackDelegate, 
     func pictureInPictureController(_ controller: AVPictureInPictureController,
                                     didTransitionToRenderSize newRenderSize: CMVideoDimensions) {}
     func pictureInPictureController(_ controller: AVPictureInPictureController, skipByInterval interval: CMTime,
-                                    completionHandler: @escaping () -> Void) { completionHandler() }
+                                    completion completionHandler: @escaping () -> Void) { completionHandler() }
     func pictureInPictureControllerDidStopPictureInPicture(_ controller: AVPictureInPictureController) { closed?() }
     func pictureInPictureController(_ controller: AVPictureInPictureController,
                                     failedToStartPictureInPictureWithError error: Error) { failed?() }
