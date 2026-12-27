@@ -36,7 +36,10 @@ final class PlaybackReader {
             throws InterruptedException {
         // Keep capturing during inference. A slow device skips outdated previews.
         ThreadPoolExecutor decoder=new ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,
-                new ArrayBlockingQueue<>(1),new ThreadPoolExecutor.DiscardOldestPolicy());
+                new ArrayBlockingQueue<>(2),new ThreadPoolExecutor.DiscardOldestPolicy());
+        // Serial translation owns the provider. Keep capturing and decoding during slow requests.
+        ThreadPoolExecutor translations=new ThreadPoolExecutor(1,1,0,TimeUnit.SECONDS,
+                new ArrayBlockingQueue<>(2),new ThreadPoolExecutor.DiscardOldestPolicy());
         try {
             SpeechChunk chunk=new SpeechChunk(service.economy);
             short[] buffer=new short[BLOCK];
@@ -46,6 +49,9 @@ final class PlaybackReader {
                 long phrase=chunk.phraseId();
                 float[] samples=chunk.append(buffer,n);
                 if (samples==null) continue;
+                boolean complete=chunk.phraseId()!=phrase;
+                // An intermediate result must never evict a completed phrase.
+                if (!complete && !decoder.getQueue().isEmpty()) continue;
                 decoder.execute(()->{
                     if (!service.active()) return;
                     try {
@@ -55,18 +61,36 @@ final class PlaybackReader {
                             recognizer.decode(stream);
                             OfflineRecognizerResult result=recognizer.getResult(stream);
                             String text=clean(result.getText());
-                            if (!text.isEmpty() && service.active())
-                                service.translate(text,true,result.getLang(),phrase);
+                            String tag=result.getLang();
+                            if (!service.active()) return;
+                            service.preview(phrase,text,complete);
+                            if (complete && !text.isEmpty()) {
+                                translations.execute(()->{
+                                    if (!service.active()) return;
+                                    try { service.translate(text,true,tag,phrase); }
+                                    catch (Exception | LinkageError e) {
+                                        service.fail(service.getString(R.string.speech_error));
+                                    }
+                                });
+                            }
                         } finally { stream.release(); }
                     } catch (Exception e) { service.fail(service.getString(R.string.speech_error)); }
                 });
             }
         } finally {
-            decoder.shutdown();
-            while (!decoder.awaitTermination(1,TimeUnit.SECONDS)) {
-                // The native recognizer must outlive the last decode.
-            }
+            drain(decoder);
+            drain(translations);
         }
+    }
+
+    private static void drain(ExecutorService queue) {
+        queue.shutdown();
+        boolean interrupted=false;
+        while (!queue.isTerminated()) {
+            try { queue.awaitTermination(1,TimeUnit.SECONDS); }
+            catch (InterruptedException e) { interrupted=true; }
+        }
+        if (interrupted) Thread.currentThread().interrupt();
     }
 
     static OfflineRecognizer create(android.content.res.AssetManager assets) {

@@ -63,11 +63,17 @@ public class VoiceTest {
             Translator translator=Translation.getClient(new TranslatorOptions.Builder()
                 .setSourceLanguage(translate?lang:"en").setTargetLanguage("ko").build())) {
             if (translate && direct==null) Tasks.await(translator.downloadModelIfNeeded(),60,TimeUnit.SECONDS);
+            // Supply trailing silence so the last utterance is committed like live playback.
+            ShortBuffer complete=ShortBuffer.allocate(pcm.remaining()+3*SpeechChunk.BLOCK);
+            complete.put(pcm);
+            complete.rewind();
+            pcm=complete;
             while (pcm.hasRemaining()) {
                 short[] block=new short[Math.min(chunk.nextSize(),pcm.remaining())];
                 pcm.get(block);
+                long id=chunk.phraseId();
                 float[] audio=chunk.append(block,block.length);
-                if (audio==null) continue;
+                if (audio==null || id==chunk.phraseId()) continue;
                 long started=SystemClock.elapsedRealtime();
                 OfflineStream stream=model.createStream();
                 try {

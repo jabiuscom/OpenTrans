@@ -292,6 +292,41 @@ public class MainActivity extends Activity {
         });
         add(sheet.body,control,10);
     }
+    private void offline() {
+        Sheet panel=new Sheet(R.string.offline);
+        panel.note(R.string.offline_info);
+        String target=LANGS[language];
+        for (int i=0;i<4;i++) {
+            if (LANGS[i].equals(target)) continue;
+            String source=LANGS[i];
+            MaterialButton download=button(R.string.offline,0,v->{});
+            String pair=languages[i]+" → "+languages[language];
+            download.setText(pair);
+            download.setOnClickListener(v->{
+                download.setEnabled(false);
+                download.setText(getString(R.string.loading)+" "+pair);
+                com.google.mlkit.nl.translate.Translator translator=com.google.mlkit.nl.translate.Translation.getClient(
+                        new com.google.mlkit.nl.translate.TranslatorOptions.Builder()
+                            .setSourceLanguage(source).setTargetLanguage(target).build());
+                translator.downloadModelIfNeeded().addOnCompleteListener(task->{
+                    translator.close();
+                    if (isDestroyed() || !panel.dialog.isShowing()) return;
+                    download.setText(task.isSuccessful()?"✓ "+pair:pair);
+                    download.setEnabled(!task.isSuccessful());
+                    if (!task.isSuccessful()) message(R.string.download_failed);
+                });
+            });
+            add(panel.body,download,10);
+        }
+        try {
+            if (target.equals("ko") && getAssets().list("jako").length>0) {
+                setting(panel,R.string.direct_ja,"direct_ja",true,true);
+                panel.note(R.string.direct_ja_info);
+            }
+        } catch (java.io.IOException ignored) { /* Optional assets are absent. */ }
+        panel.show();
+    }
+
     private void settings() {
         Sheet sheet=new Sheet(R.string.settings);
         LinearLayout list=stack(false);
@@ -305,11 +340,20 @@ public class MainActivity extends Activity {
                     sheet.dialog.dismiss();
                 })).setText(voice?R.string.audio:R.string.screen);
         row(list,R.string.appearance,R.drawable.ic_type,0xffffbe97,v->{sheet.dialog.dismiss();customize();});
+        row(list,R.string.offline,R.drawable.ic_chip,MINT,v->{sheet.dialog.dismiss();offline();})
+                .setText(languages[language]);
         setting(sheet,R.string.dual,"dual",true,false);
         setting(sheet,R.string.eco,"economy",DevicePolicy.reduced(this),true);
         sheet.note(R.string.eco_info);
-        setting(sheet,R.string.backup,"backup",false,true);
+        setting(sheet,R.string.backup,"backup",true,true);
         sheet.note(R.string.backup_info);
+        add(sheet.body,button(R.string.free,0,v->new AlertDialog.Builder(this)
+                .setTitle(R.string.free).setMessage(R.string.free_info)
+                .setPositiveButton(android.R.string.ok,null)
+                .setNeutralButton(R.string.free_guide,(dialog,which)->{
+                    try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(getString(R.string.guide_url)))); }
+                    catch (ActivityNotFoundException e) { message(R.string.free_info); }
+                }).show()),8);
         MaterialButton youtube=button(R.string.youtube,R.drawable.ic_video,v->{
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.youtube.com/"))
@@ -409,6 +453,38 @@ public class MainActivity extends Activity {
         add(sheet.body,test,8);
         add(sheet.body,result,0);
         ServerTranslator[] probe={null};
+        if (dest==1) {
+            MaterialButton models=button(R.string.models,0,v->{});
+            add(sheet.body,models,8);
+            models.setOnClickListener(v->{
+                int id=protocol[0];
+                String url=address.getText().toString();
+                if (id!=1 && id!=2) { result.setText(R.string.models_error); return; }
+                try {
+                    ServerTranslator client=new ServerTranslator(ServerTranslator.Protocol.values()[id-1],url,"list","");
+                    probe[0]=client;
+                    models.setEnabled(false);
+                    test.setEnabled(false);
+                    result.setText(R.string.testing);
+                    new Thread(()->{
+                        String[] names;
+                        try { names=client.localModels(); }
+                        catch (Exception e) { names=new String[0]; }
+                        finally { client.close(); }
+                        String[] choices=names;
+                        runOnUiThread(()->{
+                            if (!sheet.dialog.isShowing()) return;
+                            models.setEnabled(true);
+                            test.setEnabled(true);
+                            result.setText("");
+                            if (id!=protocol[0] || !url.equals(address.getText().toString())) return;
+                            if (choices.length==0) { result.setText(R.string.models_error); return; }
+                            choose(R.string.models,choices,-1,pos->model.setText(choices[pos]));
+                        });
+                    },"LocalModels").start();
+                } catch (IllegalArgumentException e) { result.setText(R.string.invalid); }
+            });
+        }
         sheet.dialog.setOnDismissListener(d->{
             key.setText("");
             if (probe[0]!=null) probe[0].close();
@@ -473,6 +549,7 @@ public class MainActivity extends Activity {
         SharedPreferences prefs=CaptionStyle.preferences(this);
         SeekBar size=slider(body,R.string.text_size,"size",14,30,18,"sp",example);
         SeekBar opacity=slider(body,R.string.backdrop,"opacity",0,100,76,"%",example);
+        SeekBar hold=slider(body,R.string.extra_hold,"extra_hold",0,5,0,getString(R.string.seconds),example);
         LinearLayout palette=stack(true);
         palette.addView(text(getString(R.string.text_color),15,FG,true),new LinearLayout.LayoutParams(0,WRAP,1));
         int[] labels={R.string.white,R.string.yellow,R.string.mint};
@@ -504,6 +581,7 @@ public class MainActivity extends Activity {
         reset.setOnClickListener(v->{
             size.setProgress(18);
             opacity.setProgress(76);
+            hold.setProgress(0);
             palette.getChildAt(1).performClick();
         });
         add(body,button(R.string.done,0,v->sheet.dismiss()),16);
@@ -587,7 +665,7 @@ public class MainActivity extends Activity {
         if (code==2 && result==RESULT_OK && data!=null) {
             if (route!=0 && pending==null) { message(R.string.restart); return; }
             Intent service=new Intent(this,CaptionService.class).putExtra("grant",data)
-                    .putExtra("backup",CaptionStyle.preferences(this).getBoolean("backup",false))
+                    .putExtra("backup",CaptionStyle.preferences(this).getBoolean("backup",true))
                     .putExtra("audio",voice).putExtra("target",LANGS[language]);
             if (pending!=null) service.putExtra("session",CaptionService.stage(pending));
             startForegroundService(service);

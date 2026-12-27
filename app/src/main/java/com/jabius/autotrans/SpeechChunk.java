@@ -5,7 +5,7 @@ import java.util.Arrays;
 // Re-decode the same phrase as it grows. Silence ends a phrase, never starts one.
 final class SpeechChunk {
     static final int RATE=16000, BLOCK=RATE/10;
-    private final float[] samples=new float[64*BLOCK];
+    private final float[] samples=new float[36*BLOCK];
     private final boolean economy;
     private int size,quiet,spoken,next=12*BLOCK;
     private long phrase;
@@ -25,7 +25,7 @@ final class SpeechChunk {
         } else quiet+=count;
         for(int i=0;i<count;i++) samples[size++]=input[i]/32768f;
 
-        boolean end=size==samples.length || (economy && size>=36*BLOCK) || quiet>=3*BLOCK || (size>=40*BLOCK && quiet>=2*BLOCK);
+        boolean end=size==samples.length || quiet>=3*BLOCK || (size>=24*BLOCK && quiet>=2*BLOCK);
         if (!end && (economy || size<next)) return null;
         float[] result=spoken>=2*BLOCK ? Arrays.copyOf(samples,size) : null;
         if (end) {

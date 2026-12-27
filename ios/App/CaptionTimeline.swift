@@ -18,14 +18,15 @@ struct CaptionTimeline {
         ready.append(Line(original: original, translation: translation))
     }
 
-    mutating func advance(_ now: Int) {
+    mutating func advance(_ now: Int, extraSeconds: Int = 0) {
         if current != nil && now < releaseAt { return }
         if !ready.isEmpty {
             let line = ready.removeFirst()
             current = line
             let hold = min(7000, max(2500, 1000 + 90 * line.translation.unicodeScalars.count))
-            releaseAt = now + hold
-            clearAt = now + max(6000, hold + 3000)
+            let extra = 1000 * min(5, max(0, extraSeconds))
+            releaseAt = now + hold + extra
+            clearAt = now + max(6000, hold + 3000) + extra
         } else if pending != nil || now >= clearAt {
             current = nil
         }

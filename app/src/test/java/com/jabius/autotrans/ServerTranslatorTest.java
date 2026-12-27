@@ -102,4 +102,45 @@ public class ServerTranslatorTest {
             }
         }
     }
+
+    @Test public void contextIsBoundedCachedAndClearedAtPauses() throws Exception {
+        for (int i=0;i<8;i++) server.enqueue(new MockResponse().setBody("{\"message\":{\"content\":\"답\"}}"));
+        try(ServerTranslator api=new ServerTranslator(OLLAMA,base+"/api/chat","test","")) {
+            for (int i=0;i<6;i++) api.dialogue("en","ko","ABC".substring(i%3,i%3+1),i*1000);
+            // A, AB, ABC, BCA, CAB. The next ABC is in the session cache.
+            assertEquals(5,server.getRequestCount());
+            for (int i=0;i<3;i++) server.takeRequest();
+            JSONObject msg=new JSONObject(server.takeRequest().getBody().readUtf8())
+                    .getJSONArray("messages").getJSONObject(1);
+            JSONObject body=new JSONObject(msg.getString("content"));
+            assertEquals("A",body.getString("current"));
+            assertEquals("[\"B\",\"C\"]",body.getJSONArray("previous").toString());
+            server.takeRequest();
+            api.dialogue("en","ko","C",19000);
+            api.dialogue("ja","ko","こんにちは",20000);
+            for(String line:new String[]{"C","こんにちは"})
+                assertEquals(line,new JSONObject(server.takeRequest().getBody().readUtf8())
+                        .getJSONArray("messages").getJSONObject(1).getString("content"));
+        }
+    }
+
+    @Test public void localModelsUseSelectedPortAndNoKey() throws Exception {
+        server.enqueue(new MockResponse().setBody("{\"models\":[{\"name\":\"local\"},{\"name\":\"local\"}]}"));
+        server.enqueue(new MockResponse().setBody("{\"data\":[{\"id\":\"model\"}]}"));
+        try(ServerTranslator api=new ServerTranslator(OLLAMA,base+"/api/chat","test","")) {
+            assertArrayEquals(new String[]{"local"},api.localModels());
+        }
+        try(ServerTranslator api=new ServerTranslator(CHAT,base+"/v1/chat/completions","test","")) {
+            assertArrayEquals(new String[]{"model"},api.localModels());
+        }
+        for(String path:new String[]{"/api/tags","/v1/models"}) {
+            RecordedRequest request=server.takeRequest();
+            assertEquals("GET",request.getMethod());
+            assertEquals(path,request.getPath());
+            assertNull(request.getHeader("Authorization"));
+        }
+        try(ServerTranslator remote=new ServerTranslator(CHAT,"https://example.org/v1/chat/completions","test","")) {
+            assertThrows(IOException.class,remote::localModels);
+        }
+    }
 }

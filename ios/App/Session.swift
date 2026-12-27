@@ -30,6 +30,9 @@ final class Session: ObservableObject {
     private var settings = Settings()
     private var generation = UUID()
     private var waiting: Phrase?
+    private var remote: Task<Void, Never>?
+    private var dialogue = Dialogue()
+    private var switched = false
 
     func begin(_ config: Settings, url: URL?) {
         stop()
@@ -102,14 +105,10 @@ final class Session: ObservableObject {
                 for await (samples, token) in stream.stream {
                     do {
                         guard let phrase = try await speech.decode(samples), token == generation, !Task.isCancelled else { continue }
-                        if settings.engine == .device {
-                            if job != nil { waiting = phrase }
-                            else { local(phrase) }
-                        } else {
+                        if job != nil || remote != nil {
+                            waiting = phrase
                             preview(phrase)
-                            let result = phrase.source == settings.target ? phrase.text : try await settings.translate(phrase)
-                            if token == generation && !Task.isCancelled { display(phrase, result) }
-                        }
+                        } else { submit(phrase) }
                     } catch {
                         guard token == generation && !Task.isCancelled else { continue }
                         if case CaptionError.model = error { stop(String(localized: "Speech model missing. Run prepare.sh and rebuild.")) }
@@ -121,12 +120,51 @@ final class Session: ObservableObject {
         } catch { stop(String(localized: "Cannot start the audio session.")) }
     }
 
-    private func local(_ phrase: Phrase) {
-        if phrase.source == settings.target { display(phrase, phrase.text) }
-        else {
-            preview(phrase)
-            job = Job(phrase: phrase, target: settings.target)
+    // Recognition keeps running while a single translation is in flight.
+    private func submit(_ phrase: Phrase) {
+        if phrase.source == settings.target {
+            dialogue = Dialogue()
+            display(phrase, phrase.text)
+            return
         }
+        preview(phrase)
+        if settings.engine == .device {
+            job = Job(phrase: phrase, target: settings.target)
+            return
+        }
+        if let hit = dialogue.lookup(phrase, now: ProcessInfo.processInfo.systemUptime) {
+            dialogue.remember(phrase, result: hit)
+            display(phrase, hit)
+            return
+        }
+        let token = generation
+        remote = Task {
+            do {
+                let result = try await settings.translate(phrase, context: dialogue.previous)
+                guard generation == token, !Task.isCancelled else { return }
+                remote = nil
+                dialogue.remember(phrase, result: result)
+                display(phrase, result)
+                nextPhrase()
+            } catch {
+                guard generation == token, !Task.isCancelled else { return }
+                remote = nil
+                guard settings.fallback else {
+                    stop(String(localized: "Translation failed. Check the address, model and credentials."))
+                    return
+                }
+                settings.engine = .device
+                settings.key = ""
+                dialogue = Dialogue()
+                switched = true
+                notice = String(localized: "Server unavailable. Using Apple Translation for this session.")
+                job = Job(phrase: phrase, target: settings.target)
+            }
+        }
+    }
+
+    private func nextPhrase() {
+        if let waiting { self.waiting = nil; submit(waiting) }
     }
 
     func finish(_ done: Job, result: String?) {
@@ -137,11 +175,11 @@ final class Session: ObservableObject {
             notice = String(localized: "Check your language packs. Showing the original text.")
             enqueue(done.phrase, done.phrase.text)
         }
-        if let waiting { self.waiting = nil; local(waiting) }
+        nextPhrase()
     }
 
     private func display(_ phrase: Phrase, _ text: String) {
-        notice = ""
+        notice = switched ? String(localized: "Server unavailable. Using Apple Translation for this session.") : ""
         enqueue(phrase, text)
     }
 
@@ -160,7 +198,7 @@ final class Session: ObservableObject {
         expiry?.cancel()
         expiry = nil
         let now = Int(ProcessInfo.processInfo.systemUptime * 1000)
-        timeline.advance(now)
+        timeline.advance(now, extraSeconds: settings.extraSeconds)
         if let line = timeline.current {
             show(line.translation, source: settings.dual && line.original != line.translation ? line.original : "")
         } else { show(timeline.pending ?? "") }
@@ -181,6 +219,9 @@ final class Session: ObservableObject {
     }
 
     private func resetCaptions() {
+        remote?.cancel()
+        remote = nil
+        dialogue = Dialogue()
         expiry?.cancel()
         expiry = nil
         timeline = CaptionTimeline()
@@ -204,6 +245,7 @@ final class Session: ObservableObject {
         floating.stop()
         if active { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
         active = false
+        switched = false
         settings = Settings()
         notice = message
     }

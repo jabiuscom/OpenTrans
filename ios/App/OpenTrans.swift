@@ -82,6 +82,8 @@ private extension Engine {
 struct Home: View {
     @StateObject private var session = Session()
     @AppStorage("target") private var target = Bundle.main.preferredLocalizations.first == "ko" ? "ko" : "en"
+    @AppStorage("extraSeconds") private var extraSeconds = 0
+    @AppStorage("fallback") private var fallback = true
     @AppStorage("dual") private var dual = true
     @State private var config = Settings()
     @State private var settingsOpen = false
@@ -246,7 +248,17 @@ struct Home: View {
                 } else {
                     Text(String(localized: "Translation runs on this device. You may need to download language packs first.")).font(.footnote)
                 }
+                if config.engine != .device {
+                    Toggle(String(localized: "Use Apple Translation on server error"), isOn: $fallback)
+                }
                 Toggle(String(localized: "Show original text"), isOn: $dual)
+                Stepper(value: $extraSeconds, in: 0...5) {
+                    Text(String(localized: "Extra reading time") + "  +\(extraSeconds)s")
+                }
+                Link(String(localized: "Free setup guide"), destination: URL(string:
+                    Bundle.main.preferredLocalizations.first == "ko"
+                        ? "https://github.com/jabiuscom/OpenTrans/blob/main/README.ko.md#무료로-사용하기"
+                        : "https://github.com/jabiuscom/OpenTrans#use-opentrans-for-free")!)
             }.navigationTitle(String(localized: "Settings")).navigationBarTitleDisplayMode(.inline)
                 .toolbar { Button(String(localized: "Done")) { settingsOpen = false } }
         }.presentationDetents([.fraction(0.66), .large])
@@ -263,6 +275,8 @@ struct Home: View {
     private func begin() {
         config.target = target
         config.dual = dual
+        config.fallback = fallback
+        config.extraSeconds = extraSeconds
         session.begin(config, url: selected)
         config.key = ""
         selected = nil

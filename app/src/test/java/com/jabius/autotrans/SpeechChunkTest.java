@@ -18,11 +18,12 @@ public class SpeechChunkTest {
     }
     @Test public void continuousSpeech() {
         assertEquals(19200,feed(-16384,12).length);
-        for (int end:new int[]{25,38,51,64}) {
-            float[] result=feed(8192,13);
+        for (int end:new int[]{25,36}) {
+            float[] result=feed(8192,end==25?13:11);
             assertEquals(end*1600,result.length);
             assertEquals(-0.5f,result[0],0);
         }
+        assertEquals(1,chunk.phraseId());
         assertEquals(19200,feed(8192,12).length);
     }
     @Test public void silence() { assertNull(feed(0,100)); }
@@ -61,5 +62,19 @@ public class SpeechChunkTest {
         assertEquals("ない場合は50円。",SpeechChunk.clean("ない 場 合は50円 。"));
         assertEquals("",SpeechChunk.clean("<|en|> ."));
         assertEquals("one two",SpeechChunk.clean("one two"));
+    }
+
+    @Test public void continuousSpeechNeedsOneTranslationPerWindow() {
+        int previews=0,finals=0;
+        short[] input=new short[SpeechChunk.BLOCK];
+        Arrays.fill(input,(short)1400);
+        for(int i=0;i<18000;i++) {
+            long before=chunk.phraseId();
+            if (chunk.append(input,input.length)==null) continue;
+            if (before==chunk.phraseId()) previews++;
+            else finals++;
+        }
+        assertEquals(1000,previews);
+        assertEquals(500,finals);
     }
 }

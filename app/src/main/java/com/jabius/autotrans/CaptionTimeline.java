@@ -17,19 +17,25 @@ final class CaptionTimeline {
     private final ArrayDeque<Line> ready=new ArrayDeque<>();
     private Line current;
     private String pending;
+    private long pendingId=Long.MIN_VALUE;
     private long releaseAt, clearAt;
+    private int extra;
+    void extraSeconds(int seconds) { extra=1000*Math.max(0,Math.min(5,seconds)); }
     private final boolean audio;
     private boolean clearRequested;
 
     CaptionTimeline(boolean audio) { this.audio=audio; }
 
-    void preview(String text) {
+    void preview(String text) { preview(Long.MIN_VALUE,text); }
+
+    void preview(long id,String text) {
+        pendingId=id;
         pending=text;
         clearRequested=false;
     }
 
     void finish(long id,String source,String text) {
-        pending=null;
+        if (id>=pendingId) pending=null;
         clearRequested=false;
         Line last=ready.peekLast();
         Line latest=last!=null?last:current;
@@ -52,8 +58,8 @@ final class CaptionTimeline {
             current=ready.removeFirst();
             int n=current.text.codePointCount(0,current.text.length());
             long hold=Math.min(7000,Math.max(2500,1000L+90L*n));
-            releaseAt=now+hold;
-            clearAt=now+Math.max(6000,hold+3000);
+            releaseAt=now+hold+extra;
+            clearAt=now+Math.max(6000,hold+3000)+extra;
         } else if (clearRequested || (dual && pending!=null) || (audio && now>=clearAt)) {
             current=null;
         }

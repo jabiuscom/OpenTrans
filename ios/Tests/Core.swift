@@ -28,6 +28,22 @@ struct CoreTests {
         clock.advance(27500)
         precondition(clock.current == nil && clock.pending == "b")
         print("Caption timing checks passed")
+        var delayed = CaptionTimeline()
+        delayed.finish("first", "첫 문장")
+        delayed.advance(100, extraSeconds: 4)
+        delayed.preview("next")
+        precondition(delayed.next == 6600)
+        var memory = Dialogue()
+        let lines = ["A","B","C","A","B","C"]
+        for (index,text) in lines.enumerated() {
+            let phrase = Phrase(text: text,source: "en")
+            let result = memory.lookup(phrase,now: Double(index))
+            precondition((result != nil) == (index == 5))
+            memory.remember(phrase,result: "번역")
+            precondition(memory.previous.count <= 2)
+        }
+        let late = memory.lookup(Phrase(text: "C",source: "en"),now: 18)
+        precondition(late == nil && memory.previous.isEmpty)
         var chunk = Chunk()
         let pause = [Float](repeating: 0, count: 4800)
         let voice = [Float](repeating: 0.15, count: 12800)
@@ -45,7 +61,10 @@ struct CoreTests {
             precondition(config.endpoint == nil)
         }
         config.address = "https://server.test/api/chat"
-        precondition(config.endpoint != nil)
+        precondition(config.endpoint != nil && config.fallback)
+        let contextual = try config.request(Phrase(text:"line",source:"en"),context:["old","one","two"])
+        let jsonBody = String(decoding:contextual.httpBody!,as:UTF8.self)
+        precondition(jsonBody.contains("current") && jsonBody.contains("two") && !jsonBody.contains("old"))
         for (engine,host,header) in [(Engine.openAI,"api.openai.com","Authorization"),
                                      (.claude,"api.anthropic.com","x-api-key"),
                                      (.gemini,"generativelanguage.googleapis.com","x-goog-api-key")] {

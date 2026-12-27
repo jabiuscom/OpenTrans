@@ -32,7 +32,7 @@ public class CaptionService extends Service {
     private final SourceLanguage detector=new SourceLanguage();
     private String target;
     private ScreenReader screen;
-    private TextView subtitle,original;
+    private TextView subtitle,original,upcoming;
     private LinearLayout overlay;
     private CaptionTimeline timeline;
     private String status;
@@ -51,7 +51,8 @@ public class CaptionService extends Service {
 
     private volatile boolean closed;
     private String previous="",lastTranslation="";
-    private long lastSeen;
+    private long lastSeen,previousAt;
+    private String previousSource="";
     private final MediaProjection.Callback events = new MediaProjection.Callback() {
         @Override public void onStop() { stopSelf(); }
         @Override public void onCapturedContentResize(int width,int height) {
@@ -99,6 +100,13 @@ public class CaptionService extends Service {
             subtitle=new TextView(this);
             view.addView(original);
             view.addView(subtitle);
+            upcoming=new TextView(this);
+            upcoming.setMaxLines(1);
+            upcoming.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            upcoming.setGravity(Gravity.CENTER);
+            upcoming.setTextColor(0xff8aefdc);
+            upcoming.setVisibility(View.GONE);
+            view.addView(upcoming);
             applyStyle();
             status=getString(voiceMode?R.string.audio_start:R.string.ocr_start);
             subtitle.setText(status);
@@ -173,6 +181,7 @@ public class CaptionService extends Service {
         original.setPadding(0,0,0,Math.round(getResources().getDisplayMetrics().density*3));
         original.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,subtitle.getTextSize()*.80f);
         original.setTextColor(0xffeeeeee);
+        upcoming.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,subtitle.getTextSize()*.78f);
     }
 
     private void render() {
@@ -180,6 +189,7 @@ public class CaptionService extends Service {
         main.removeCallbacks(tick);
         long now=SystemClock.uptimeMillis();
         boolean dual=CaptionStyle.preferences(this).getBoolean("dual",true);
+        timeline.extraSeconds(CaptionStyle.preferences(this).getInt("extra_hold",0));
         timeline.advance(now,dual);
         CaptionTimeline.Line line=timeline.current();
         String source=null;
@@ -190,6 +200,9 @@ public class CaptionService extends Service {
         } else if (dual && timeline.pending()!=null) {
             text=timeline.pending();
         }
+        boolean more=dual && voiceMode && line!=null && timeline.pending()!=null;
+        upcoming.setText(more?"› "+timeline.pending():null);
+        upcoming.setVisibility(more?View.VISIBLE:View.GONE);
         original.setText(source);
         original.setVisibility(source==null?View.GONE:View.VISIBLE);
         subtitle.setText(text);
@@ -205,6 +218,15 @@ public class CaptionService extends Service {
             status=message;
             main.removeCallbacks(clearStatus);
             if (voiceMode) main.postDelayed(clearStatus,3600);
+            render();
+        });
+    }
+
+    void preview(long id,String text,boolean complete) {
+        if (!complete && text.isEmpty()) return;
+        main.post(()->{
+            if (closed) return;
+            timeline.preview(id,text.isEmpty()?null:text);
             render();
         });
     }
@@ -230,11 +252,11 @@ public class CaptionService extends Service {
             return;
         }
         lastSeen=now;
-        if (previous.equals(text) && !previous.isEmpty()) {
+        String source=detector.detect(tag,text);
+        if (previous.equals(text) && !previous.isEmpty() && (!audio || now-previousAt<12000 && previousSource.equals(source))) {
             if (audio) displayPair(phrase,text,lastTranslation);
             return;
         }
-        String source=detector.detect(tag,text);
         if (source.isEmpty() || source.equals(target)) {
             previous="";
             displayPair(phrase,text,text);
@@ -242,12 +264,14 @@ public class CaptionService extends Service {
         }
         if (closed) return;
         try {
-            main.post(()->{
+            if (!audio) main.post(()->{
                 if (closed) return;
-                timeline.preview(text);
+                timeline.preview(phrase,text);
                 render();
             });
-            String result=provider.translate(source,target,text);
+            String result=audio && provider instanceof ServerTranslator
+                    ?((ServerTranslator)provider).dialogue(source,target,text,now)
+                    :provider.translate(source,target,text);
             if (closed) return;
             if (result==null) {
                 displayPair(phrase,text,text);
@@ -255,6 +279,8 @@ public class CaptionService extends Service {
             }
             failures=0;
             previous=text;
+            previousAt=now;
+            previousSource=source;
             lastTranslation=result.isEmpty()?text:result;
             displayPair(phrase,text,lastTranslation);
         } catch (Exception problem) {

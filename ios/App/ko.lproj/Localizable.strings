@@ -7,7 +7,7 @@
 "Send dialogue to this server?" = "서버로 대사를 보낼까요?";
 "Cancel" = "취소";
 "Start" = "시작";
-"Recognized text will be sent to this address throughout the session. Charges may apply.\n" = "인식한 문장을 아래 주소로 계속 전송합니다. 요금이 발생할 수 있습니다.\n";
+"Recognized text will be sent to this address throughout the session. Charges may apply.\n" = "현재 대사와 앞선 최대 두 대사를 아래 주소로 전송합니다. 요금이 발생할 수 있습니다.\n";
 "Settings" = "설정";
 "Stop captions" = "자막 종료";
 "Also stop the broadcast in Control Center." = "제어 센터에서 화면 방송도 종료하세요.";
@@ -39,3 +39,7 @@
 "Translation failed. Check the address, model and credentials." = "서버 번역 실패 · 주소, 모델과 인증 정보를 확인하세요.";
 "Cannot start the audio session." = "오디오 세션을 열 수 없습니다.";
 "Check your language packs. Showing the original text." = "번역 언어 팩을 확인하세요. 원문을 표시합니다.";
+"Use Apple Translation on server error" = "서버 오류 시 Apple 번역으로 전환";
+"Free setup guide" = "무료 사용 가이드";
+"Server unavailable. Using Apple Translation for this session." = "서버 연결 실패로 이번 세션은 Apple 번역을 사용합니다.";
+"Extra reading time" = "자막 추가 유지 시간";

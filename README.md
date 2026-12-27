@@ -12,7 +12,9 @@ Choose the language you want to read. Speech recognition runs on your phone. Sta
 
 **Show original text** is on by default for new installs. Updates preserve your preference. As speech is recognized, the original appears first. The translation appears underneath when ready.
 
-Reading time starts when the translation reaches the screen. Each translation stays visible for at least 2.5 to 7 seconds depending on its length, or 6 to 10 seconds if speech pauses. During rapid dialogue, only the two most recent waiting translations are kept, so some lines may be skipped.
+By default, reading time starts when the translation reaches the screen. Each translation stays visible for at least 2.5 to 7 seconds depending on its length, or 6 to 10 seconds if speech pauses. During rapid dialogue, only the two most recent waiting translations are kept, so some lines may be skipped.
+
+**Need longer to read?** Add 0–5 seconds under **Settings → Caption style → Extra reading time** on Android or **Settings → Extra reading time** on iPhone. Longer holds may skip more lines during rapid dialogue. On Android, a mint line marked › previews upcoming speech while the current translation stays visible.
 
 The train scene above is an illustration. These examples show how speech could appear with **Show original text** enabled. The wording depends on the audio and translation model.
 
@@ -52,7 +54,7 @@ The **iPhone simulator** shows the home screen, Claude settings and English spee
 **What works today**
 
 - The Android app detects English, Japanese, Mandarin and Korean. You can read subtitles in Korean, English, Japanese, Chinese, Spanish, French, German, Italian, Portuguese, Russian, Hindi, Indonesian, Thai or Vietnamese, depending on the engine.
-- In normal mode, recognition starts after about 1.2 seconds of speech. Translation adds time. The text can change as the sentence continues. Protected content or apps that block capture may produce no subtitles.
+- In normal mode, Android starts previewing speech after about 1.2 seconds plus recognition time. A pause or 3.6 seconds of continuous audio closes a segment. Only closed segments go to translation. Recognition continues while a translation is in flight. Slow devices or servers may skip older segments. Protected content or apps that block capture may produce no subtitles.
 - **[iPhone · iOS 18+](ios/README.md)** is an experimental Xcode build with English and Korean controls. Local file playback was tested on a physical phone. Capturing another app’s audio and keeping subtitles visible in Picture in Picture still need verification. The APK is for Android only.
 
 <details>
@@ -75,7 +77,7 @@ A debug build signed with a different key can conflict with the release. Removin
 ### Use your phone without a key
 
 1. On Android, install the [APK](https://github.com/jabiuscom/OpenTrans/releases/latest/download/OpenTrans.apk) and allow overlays. Choose your **Subtitle language**, then **Translation engine → On device**.
-2. Connect to Wi-Fi, tap **Start captions**, allow recording and screen sharing, and play a video in another language. If you see only the original, wait for language packs to download and replay the same section.
+2. Connect to Wi-Fi. To prepare offline translation in advance, open **Settings → Offline languages** and tap a video language. Wait for ✓, then tap **Start captions**, allow recording and screen sharing, and play a video in another language. If you see only the original, wait for language packs to download and replay the same section.
 3. Turn on **Settings → Show original text** to check recognition. If the transcript is right but the translation sounds awkward, compare the same clip with Gemini or Ollama. The public APK uses [ML Kit](https://developers.google.com/ml-kit/language/translation), which translates between non-English languages through English.
 
 **iPhone** users can [build the app](ios/README.md), select **Settings → Translation engine → Apple Translation** and use **Open video file** to prepare language packs. Capturing audio from other apps is experimental.
@@ -84,7 +86,7 @@ A debug build signed with a different key can conflict with the release. Removin
 
 1. In [Google AI Studio](https://aistudio.google.com/apikey), verify that the project is on the **free tier** and create a key for that project. Leave paid billing disabled to avoid charges. If the free tier is unavailable, use on-device translation.
 2. On Android choose **Translation engine → External API → Server type → Gemini**. On iPhone choose **Settings → Translation engine → Gemini**. Keep `gemini-3.1-flash-lite`, enter your key and tap **Test with “Hello”**. Tap **Use these settings** on Android or **Done** on iPhone, then start captions.
-3. Frequent requests during long videos can exhaust your [project limits](https://aistudio.google.com/rate-limit). Before starting on Android, enable **Settings → Switch to on-device if offline**. The first failed request switches the rest of that session to your phone. On iPhone, select **Apple Translation** and restart captions.
+3. Frequent requests during long videos can exhaust your [project limits](https://aistudio.google.com/rate-limit). Fallback is on by default. Check **Settings → Switch to on-device on server error** on Android or **Use Apple Translation on server error** on iPhone. The first failed request switches the rest of the session to your device. This does not limit charges on a paid account.
 
 Check [Google’s pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite) for free input and output eligibility. Connection tests also count. Speech recognition runs locally, but recognized text goes to Google. Under the [unpaid services terms](https://ai.google.dev/gemini-api/terms#unpaid-services), content may be used to improve products. Use on-device translation for private conversations or sensitive videos.
 
@@ -131,15 +133,18 @@ Pick **Translation engine → Local server → Server type → Ollama**. Enter `
 
 Two translation models to try on your own server are [Hy-MT2 1.8B](https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF) and [TranslateGemma 4B](https://huggingface.co/google/translategemma-4b-it). Neither ships in the APK. Configure the server for the model’s input template and expose one of the supported API formats above.
 
+**Run on the phone itself.** Start a separate inference app that serves an installed model on 127.0.0.1. In **Local server**, choose Ollama or OpenAI-compatible, enter the full chat URL and tap **List local models**. This queries only that port’s `/api/tags` or `/v1/models`. If the server lacks a list API, enter the model ID manually. Check with **Test with “Hello”**. No USB forwarding is needed.
+
 The same technique works for other local servers by changing the port. Without forwarding, 127.0.0.1 refers to the phone itself. A compatible inference app on the phone can serve a local model. OpenTrans does not bundle a general-purpose LLM. For wireless access use an HTTPS server with a trusted certificate.
 
-**Custom HTTPS servers.** Enter the full endpoint and, for chat services, the model ID. Supply a session key if needed. Chat endpoints use a bearer token. LibreTranslate receives `api_key` in the JSON body. Only non-streaming responses are supported. Raw audio and frames stay on the device. **Recognized text is sent repeatedly to the selected endpoint**, including partial captions and possibly private screen text. Check the destination before confirming. Charges may apply. [Read the data flow](PRIVACY.md).
+**Custom HTTPS servers.** Enter the full endpoint and, for chat services, the model ID. Supply a session key if needed. Chat endpoints use a bearer token. LibreTranslate receives `api_key` in the JSON body. Only non-streaming responses are supported. Raw audio and frames stay on the device. **Recognized text is sent repeatedly to the selected endpoint**, including up to two preceding speech segments for context on chat models, or potentially private screen text in OCR mode. Check the destination before confirming. Charges may apply. [Read the data flow](PRIVACY.md).
 
 ## Device options
 
+- **Offline languages** prepares ML Kit for a specific language pair. Builds with the optional Japanese model also show a direct translation switch when Korean is selected. The public APK excludes those weights.
 - **Power saving** uses two speech threads instead of three, skips the optional Japanese model and decodes only at pauses or after 3.6 seconds. Defaults on for devices marked low RAM, with fewer than 4 GiB of system memory or up to three available CPU cores. Override it in Settings.
 - **Show original text** displays recognized text above the translation.
-- **Switch to on-device if offline** is opt-in. The first server error switches the session to on-device translation, including for authorization errors. Models may require a download.
+- **Switch to on-device on server error** defaults to on unless you saved another preference. The first server error switches the session to on-device translation, including for authorization errors. Models may require a download.
 - Build with `./gradlew -Pcompact assembleDebug` to omit the Japanese assets even if prepared locally. Speech recognition stays available.
 
 ## Build

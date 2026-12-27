@@ -17,7 +17,7 @@
     <string name="overlay">다른 앱 위에 표시 허용하기</string>
     <string name="invalid">전체 주소와 모델을 확인하세요. 키는 HTTPS에서만 지원합니다. 주소에 인증 정보, 쿼리, #을 넣지 마세요.</string>
     <string name="confirm">인식한 글자를 보낼까요?</string>
-    <string name="share_voice">다른 앱의 재생음도 포함될 수 있는 대사를 %1$s 로 계속 보냅니다. 서버에 기록되거나 요청마다 요금이 청구될 수 있습니다. 음성은 보내지 않습니다.</string>
+    <string name="share_voice">다른 앱의 대사를 포함해 현재 대사와 앞선 최대 두 대사를 %1$s 로 계속 보냅니다. 서버에 기록되거나 요청마다 요금이 청구될 수 있습니다. 음성은 보내지 않습니다.</string>
     <string name="share_screen">개인정보가 포함될 수 있는 화면 하단 글자를 %1$s 로 계속 보냅니다. 서버에 기록되거나 요청마다 요금이 청구될 수 있습니다. 화면 이미지는 보내지 않습니다.</string>
     <string name="restart">다시 시작해 서버 설정을 확인하세요.</string>
     <string name="permission">재생 음성 번역에는 녹음 권한이 필요합니다.</string>
@@ -108,4 +108,16 @@
     <string name="usb">USB로 PC의 Ollama를 쓰려면 PC에서 adb reverse tcp:11434 tcp:11434 를 실행하세요. 다른 서버는 포트를 바꾸세요.</string>
     <string name="required_key">API 키 (필수 · 이번 세션만)</string>
     <string name="bad_key">API 키와 모델 이름을 확인하세요.</string>
+    <string name="models">기기 모델 목록 불러오기</string>
+    <string name="models_error">로컬 서버에서 Ollama 또는 OpenAI 호환 모델을 실행하고 주소를 확인하세요.</string>
+    <string name="free">무료 사용 방법</string>
+    <string name="free_info">기기 번역은 키와 API 요금이 없습니다. 처음에 언어 팩이 필요합니다.\n\n휴대폰에서 실행하는 LLM은 로컬 서버에서 연결하세요.\n\nGemini는 무료 등급 프로젝트의 키가 필요하며 사용 한도가 있습니다. 서버 오류 시 기기 전환은 결제 한도를 설정하지 않습니다.</string>
+    <string name="free_guide">자세한 안내</string>
+    <string name="guide_url">https://github.com/jabiuscom/OpenTrans/blob/main/README.ko.md#무료로-사용하기</string>
+    <string name="offline">오프라인 언어 팩</string>
+    <string name="offline_info">영상 언어를 눌러 ML Kit 번역을 미리 준비하세요. Wi-Fi를 권장합니다. 체크 표시가 나오면 기기 번역과 서버 오류 시 전환에 사용할 수 있습니다.</string>
+    <string name="direct_ja">일본어 → 한국어 전용 모델</string>
+    <string name="direct_ja_info">이 빌드에 포함된 직접 번역 모델을 사용합니다. 절전 모드에서는 ML Kit를 사용합니다.</string>
+    <string name="extra_hold">자막 추가 유지 시간</string>
+    <string name="seconds">초</string>
 </resources>

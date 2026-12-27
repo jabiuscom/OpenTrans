@@ -80,4 +80,36 @@ public class CaptionTimelineTest {
         ocr.advance(2600,true);
         assertNull(ocr.current());
     }
+
+    @Test public void lateResponseKeepsNextPreviewAndExtraTime() {
+        clock.extraSeconds(3);
+        clock.preview(1,"a");
+        clock.preview(2,"b");
+        clock.finish(1,"a","하나");
+        clock.advance(1000,true);
+        assertEquals("b",clock.pending());
+        assertEquals(6500,clock.next(true));
+        clock.finish(2,"b","둘");
+        clock.advance(6499,true);
+        assertEquals("하나",clock.current().text);
+        clock.advance(6500,true);
+        assertEquals("둘",clock.current().text);
+        assertNull(clock.pending());
+        assertEquals(15500,clock.next(true));
+    }
+
+    @Test public void simulatedHalfHourProtectsDisplayedLinesAndBoundsLag() {
+        for(int n=0;n<1800;n++) {
+            long time=n*1000L;
+            clock.preview(n,"line "+n);
+            clock.finish(n,"line "+n,"안녕");
+            clock.advance(time,true);
+            assertTrue(n-clock.current().phrase<=3);
+            CaptionTimeline.Line current=clock.current();
+            if (n%3==0) {
+                clock.advance(time+999,true);
+                assertSame(current,clock.current());
+            }
+        }
+    }
 }

@@ -7,7 +7,7 @@
 "Send dialogue to this server?" = "Send dialogue to this server?";
 "Cancel" = "Cancel";
 "Start" = "Start";
-"Recognized text will be sent to this address throughout the session. Charges may apply.\n" = "Recognized text will be sent to this address throughout the session. Charges may apply.\n";
+"Recognized text will be sent to this address throughout the session. Charges may apply.\n" = "The current line and up to two previous lines go to this address. Charges may apply.\n";
 "Settings" = "Settings";
 "Stop captions" = "Stop captions";
 "Also stop the broadcast in Control Center." = "Also stop the broadcast in Control Center.";
@@ -39,3 +39,7 @@
 "Translation failed. Check the address, model and credentials." = "Translation failed. Check the address, model and credentials.";
 "Cannot start the audio session." = "Cannot start the audio session.";
 "Check your language packs. Showing the original text." = "Check your language packs. Showing the original text.";
+"Use Apple Translation on server error" = "Use Apple Translation on server error";
+"Free setup guide" = "Free setup guide";
+"Server unavailable. Using Apple Translation for this session." = "Server unavailable. Using Apple Translation for this session.";
+"Extra reading time" = "Extra reading time";

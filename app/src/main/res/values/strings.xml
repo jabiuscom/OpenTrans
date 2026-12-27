@@ -17,7 +17,7 @@
     <string name="overlay">Allow display over other apps</string>
     <string name="invalid">Check the full URL and model. Use HTTPS for keys. Remove URL credentials, queries and fragments.</string>
     <string name="confirm">Send recognized text?</string>
-    <string name="share_voice">Transcripts of playback audio, including other apps, will be sent repeatedly to %1$s. The server may store them or charge per request. Audio stays on the device.</string>
+    <string name="share_voice">Current dialogue and up to two prior lines, including audio from other apps, will be sent repeatedly to %1$s. The server may store them or charge per request. Audio stays on the device.</string>
     <string name="share_screen">Text from the lower screen, possibly including private information, will be sent repeatedly to %1$s. The server may store it or charge per request. Images stay on the device.</string>
     <string name="restart">Please start again to confirm server settings.</string>
     <string name="permission">Playback capture requires recording permission.</string>
@@ -95,7 +95,7 @@
     <string name="dual">Show original text</string>
     <string name="eco">Power saving</string>
     <string name="eco_info">Translate at pauses or every 3.6 seconds. Uses fewer speech threads and skips the large Japanese model.</string>
-    <string name="backup">Switch to on-device if offline</string>
+    <string name="backup">Switch to on-device on server error</string>
     <string name="backup_info">On any server error, stay on device for the rest of this session. Language downloads may be needed.</string>
     <string name="phone">On device</string>
     <string name="nearby">Local server</string>
@@ -124,4 +124,16 @@
     <string name="usb">For USB, run adb reverse tcp:11434 tcp:11434 on the computer. Replace both ports for other servers.</string>
     <string name="required_key">API key · required for this session</string>
     <string name="bad_key">Check your API key and model ID.</string>
+    <string name="models">List local models</string>
+    <string name="models_error">Start an Ollama or OpenAI-compatible server with a model and check its address.</string>
+    <string name="free">Free setup</string>
+    <string name="free_info">On device requires no API key or API fees. Download language packs first.\n\nUse Local server for a model running on your phone.\n\nGemini requires a free-tier project key and has quotas. On-device fallback does not cap spending.</string>
+    <string name="free_guide">Read guide</string>
+    <string name="guide_url">https://github.com/jabiuscom/OpenTrans#use-opentrans-for-free</string>
+    <string name="offline">Offline languages</string>
+    <string name="offline_info">Tap a video language to prepare ML Kit. Wi-Fi is recommended. A check means the pair is ready for on-device translation and fallback.</string>
+    <string name="direct_ja">Direct Japanese to Korean</string>
+    <string name="direct_ja_info">Use the dedicated model in this build. Power saving uses ML Kit instead.</string>
+    <string name="extra_hold">Extra reading time</string>
+    <string name="seconds">s</string>
 </resources>

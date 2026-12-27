@@ -45,6 +45,8 @@ SenseVoice detects English, Japanese, Mandarin and Korean on the phone. Translat
 
 ## Choose a translation engine
 
+In **Settings**, add 0–5 seconds of **Extra reading time**. While a translation is in flight, recognition keeps the latest waiting line. For chat providers the previous two lines can accompany the current line. **Use Apple Translation on server error** defaults to on. Prepare language packs first. After a server failure, OpenTrans retries that segment locally and stays on Apple Translation for this session.
+
 Open **Settings → Translation engine**.
 
 - **On device** — [Apple Translation](https://developer.apple.com/documentation/translation/translationsession) is the default. Check language support on your phone. Downloading packs may require internet access and permission. If translation fails, the original appears.

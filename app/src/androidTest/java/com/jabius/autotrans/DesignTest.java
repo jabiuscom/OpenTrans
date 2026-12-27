@@ -63,7 +63,19 @@ public class DesignTest {
         i.runOnMainSync(()->{
             View config=dialog(R.string.test);
             assertNotNull(find(config,R.string.protocol));
+            assertNotNull(find(config,R.string.models));
             assertNotNull(find(config,R.string.save));
+            activity.finish();
+        });
+    }
+    @Test public void offlineLanguages() throws Exception {
+        launch();
+        i.runOnMainSync(()->click(find(activity.findViewById(android.R.id.content),R.string.settings)));
+        Thread.sleep(800);
+        i.runOnMainSync(()->click(find(dialog(R.string.offline),R.string.offline)));
+        Thread.sleep(800);
+        i.runOnMainSync(()->{
+            assertNotNull(dialog(R.string.offline_info));
             activity.finish();
         });
     }
@@ -74,6 +86,8 @@ public class DesignTest {
         i.runOnMainSync(()->{
             View panel=dialog(R.string.appearance);
             assertNotNull(find(panel,R.string.eco));
+            assertNotNull(find(panel,R.string.free));
+            assertNotNull(find(panel,R.string.offline));
             assertNotNull(find(panel,R.string.backup));
             assertNotNull(find(panel,R.string.dual));
             click(find(panel,R.string.appearance));
